@@ -107,3 +107,16 @@ After the initial boundary audit, a second narrow Studio-only reliability pass w
 - New checkpoint: `6b0d436b577ccc8169f807c1` (`Moment Hunter — safer save, load retry, and score calibration`).
 
 This remains source-level verification only. No independent `npm run build`, browser-driven acceptance run, or production deployment was performed. The rollback is best-effort, not a database transaction: if the platform itself refuses a delete during cleanup, a partial record could remain and should be inspected manually.
+
+
+## Additional Studio reliability pass (2026-11-30)
+
+A subsequent source-level review identified and closed three edge cases unrelated to the Moxie boundary:
+
+- `MomentEditDialog.jsx` now rejects non-finite and negative start/end offsets before updating a candidate; if both are present, end must remain greater than start.
+- The Moment Vault delete handler uses the documented Base44 `MomentSignal.deleteMany({ candidate_id })` operation before deleting the candidate. This avoids relying on the page's capped, preloaded signal list and preserves the candidate if signal cleanup fails.
+- The Media Library export handler returns early when `exported_asset_id` is already present, preventing repeated linking from a stale/repeated action.
+
+The exact saved source was read back and all three changes were verified. Base44 status reported `ready`; the updated preview was opened. Checkpoint: `6b0d4586dd3729bed12eb7f5`.
+
+No independent build or browser-driven acceptance test has been run. This pass does not change the Moxie conclusion: no authoritative producer contract or authenticated event transport has been verified, so no adapter or listener was added.
