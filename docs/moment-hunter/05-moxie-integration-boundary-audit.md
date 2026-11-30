@@ -1,0 +1,95 @@
+# Moment Hunter — Moxie Integration Boundary Audit
+
+**Audit date:** 2026-11-30  
+**Scope:** Read-only inspection of FlyPz Studio and accessible FlyPz Base44/GitHub projects, followed by one narrow copy correction in Studio.  
+**Status:** Moxie integration remains blocked pending an authoritative event contract.
+
+## Executive decision
+
+Do not create a Twitch listener, EventSub subscription service, chat client, bot, co-host runtime, actor, workflow, daemon, or background worker for Moment Hunter.
+
+Moment Hunter must receive Moxie markers only through Moxie's existing authoritative runtime/interface. No such interface was found in the inspected Studio source or accessible FlyPz project source during this audit. The existing Twitch EventSub code in FLYPZ REACTIVE is a separate overlay-alert pipeline, not evidence of a Moxie event interface.
+
+## Evidence inspected
+
+### FlyPz Studio
+
+- Base44 app: `6b04103051d7b66918f4145d`.
+- App status after the narrow copy correction: `ready`.
+- Framework: TanStack Start.
+- Workspace entitlements reported by Base44: backend functions enabled; workflows disabled; actors enabled. No new workflow or actor was created.
+- Studio source search for `Moxie` found only:
+  - `base44/entities/MomentCandidate.jsonc`: dormant `moxie_event_ids` field.
+  - `base44/entities/MomentSignal.jsonc`: `moxie` enum value.
+  - `src/lib/moments.js`: explicit unavailable-signal text and the former generic score explanation.
+- Studio source search for `EventSub` found no Twitch EventSub implementation. The only Twitch chat reference in Moment Hunter explicitly says it does not connect to chat.
+- `MomentCandidate` and `MomentSignal` both returned zero records during the audit.
+- `TwitchAccount` had previously returned zero records in the Studio audit.
+- `ProductionProvider` returned only:
+  - Active record: FlyPz Engine (first-party), but `base_url` is blank and status is `unconfigured`.
+  - Inactive record: Lightstream (transition), also unconfigured.
+  - No `sidekick_mega` provider record.
+- `StudioConfig` showed no active provider, `low_resource_mode=false`, and `theme=dark`. These settings were not changed.
+
+### Existing FLYPZ REACTIVE app
+
+- Base44 app: `6aff030048d0bae5e165c03e`.
+- Source contains an existing Twitch OAuth callback and EventSub webhook:
+  - `src/lib/twitch.server.js`
+  - `src/routes/api/twitch.callback.js`
+  - `src/routes/api/twitch.eventsub.js`
+- Its subscription list is limited to:
+  - `stream.online`
+  - `stream.offline`
+  - `channel.follow`
+  - `channel.subscribe`
+  - `channel.cheer`
+  - `channel.raid`
+  - `channel.channel_points_custom_reward_redemption.add`
+- It does **not** subscribe to `channel.chat.message`.
+- The webhook verifies Twitch EventSub signatures, deduplicates message IDs, and writes overlay `EventLog` records. The inspected code does not publish a Moxie marker contract.
+- Code search returned no Moxie reference.
+- Live read-only queries returned zero `TwitchConnection` records and zero `EventLog` records. Therefore the code path exists, but a live connected Twitch subscription was not evidenced in the inspected data.
+- Treat this as an existing, separate overlay-alert integration. Do not duplicate it or silently repurpose it as Moxie's event source.
+
+### Other accessible project source
+
+- Warzone Pulse: no Moxie or EventSub code match; Twitch chat references concern announcements/alerts.
+- Dueling District: no Moxie or EventSub code match in the inspected source search.
+- Accessible GitHub repositories under FlyPzTa included FlyPz_HQ, Last-Circle-, and Dueling-District. The Moment Hunter material in FlyPz_HQ is documentation on its feature branch; the Last-Circle- repository contains audit/planning documentation but not the production source; Dueling-District was empty at inspection.
+- These searches are bounded to the accessible apps and repositories; they do not prove that no Moxie interface exists elsewhere.
+
+## Narrow Studio correction made
+
+In `src/lib/moments.js`, the external-signal score explanation was changed from naming Moxie, Twitch metadata, and media analysis to the neutral wording:
+
+> non-owner signal(s) attached
+
+Reason: the scorer counts all non-owner signal records, but the app has not verified that any named external source is actually connected. The unavailable-signal notice remains explicit.
+
+Checkpoint: `6b0d40f09d3d9eb281866ce1`  
+Checkpoint name: `Moment Hunter — neutral external-signal scoring label`
+
+Base44 read-back confirmed the saved text. The app reported `ready` afterward. This was a source edit and checkpoint only—not a production deployment. No Builder AI turn or Builder credits were used.
+
+## Required evidence before Moxie integration
+
+Before writing an adapter, obtain and inspect the authoritative Moxie contract from its actual runtime owner. It must establish:
+
+1. The real event transport and authenticated producer.
+2. Stable event IDs and replay/deduplication semantics.
+3. Event timestamp semantics and clock source.
+4. The exact event types and payload schema.
+5. Whether the interface is already running and how Studio is authorized to consume it.
+6. A safe, read-only test method that does not create a second listener or runtime.
+
+Then implement only a thin, authenticated, bounded consumer inside an already-existing approved owner path. If that is not possible without creating a second runtime, keep the integration blocked and use owner-triggered manual markers.
+
+## Explicit non-actions
+
+- No Twitch listener, EventSub subscription, chat client, bot, OAuth owner, co-host, actor, workflow, scheduler, daemon, or worker was created.
+- No Twitch credentials or secrets were read out or changed.
+- No provider record, StudioConfig setting, Growth Engine record, or publishing account was changed.
+- No public post or broadcast action was performed.
+- No production deployment was performed.
+- The existing FlyPz Engine and FLYPZ REACTIVE code paths were not activated or modified.
