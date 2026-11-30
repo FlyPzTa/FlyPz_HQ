@@ -31,10 +31,13 @@
 - FlyPz Studio now has the Moment Hunter navigation/page, Moment Vault, manual moment marking, editable candidate details, explainable scoring, owner review states, and a sticky review action bar.
 - Additive `MomentCandidate` and `MomentSignal` entities are present.
 - Responsive row layout and keyboard-focus behavior have been refined.
+- Vault load failures now show a retryable error instead of an empty-state illusion; post-save refresh failures are isolated from the write result.
+- Marker creation validates non-negative offsets and positive durations, and best-effort deletes partial candidate/signal records if the multi-step save fails.
+- The explainable score weights now total exactly 100 at their maximum rather than exceeding 100 and being silently clamped.
 - Retired Veya UI/route/helpers were removed; historical schema fields remain dormant for audit compatibility.
 - A misleading score explanation was corrected so it no longer names unverified external signal sources.
 - Studio currently reports Base44 preview status `ready`; this is not a production deployment or an independent local build/test.
-- The latest Moment Hunter checkpoint is `6b0d40f09d3d9eb281866ce1`.
+- The latest Moment Hunter checkpoint is `6b0d436b577ccc8169f807c1` (load retry, partial-save cleanup, and score calibration).
 - Studio `low_resource_mode` was observed OFF and was not changed. The saved theme remains Dark; the prepared Light palette requires the user to select Light in existing settings.
 - The initial Builder implementation turn consumed approximately 2.14 Builder credits. Later direct source edits and checkpoints used no additional Builder credits.
 
