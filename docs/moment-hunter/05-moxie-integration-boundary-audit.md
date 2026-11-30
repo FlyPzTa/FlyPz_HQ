@@ -93,3 +93,17 @@ Then implement only a thin, authenticated, bounded consumer inside an already-ex
 - No public post or broadcast action was performed.
 - No production deployment was performed.
 - The existing FlyPz Engine and FLYPZ REACTIVE code paths were not activated or modified.
+
+
+## Reliability follow-up (same audit date)
+
+After the initial boundary audit, a second narrow Studio-only reliability pass was completed:
+
+- `src/routes/_authed/moments.jsx` now distinguishes a genuine empty vault from a failed data load, displays the error, and offers a retry. Post-write refreshes use the error-contained reload path so a refresh failure does not falsely report that an already-committed status change or asset link failed.
+- `src/components/studio/moments/MomentForm.jsx` validates offsets and durations before writing. It tracks candidate and signal creation separately and makes a best-effort rollback if a multi-step marker save fails before the candidate score update completes.
+- `src/lib/moments.js` score weights now have a maximum sum of exactly 100: length 25, media readiness 20, session link 10, manual owner judgement 15, owner signals 10, non-owner signals 10, notes 5, draft copy 5.
+- Read-back searches confirmed the new error state, rollback code, reload path, and revised score weights in source.
+- Base44 app status remained `ready` after these edits.
+- New checkpoint: `6b0d436b577ccc8169f807c1` (`Moment Hunter — safer save, load retry, and score calibration`).
+
+This remains source-level verification only. No independent `npm run build`, browser-driven acceptance run, or production deployment was performed. The rollback is best-effort, not a database transaction: if the platform itself refuses a delete during cleanup, a partial record could remain and should be inspected manually.
