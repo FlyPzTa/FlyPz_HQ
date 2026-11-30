@@ -57,3 +57,16 @@
 - No pull request was opened.
 - No production deployment, credential change, new listener/worker, or public post was performed.
 - Continue with small, reversible changes and checkpoint each completed edit group.
+
+
+## Latest source hardening (2026-11-30)
+
+A further narrow reliability pass was applied directly to the existing Studio source, without another Builder run:
+
+- Moment edit now rejects non-finite or negative start/end offsets and still requires the end to follow the start when both are supplied.
+- Moment deletion removes all matching `MomentSignal` rows through the documented filtered `deleteMany` operation before deleting the candidate. If signal cleanup fails, the candidate remains available for retry.
+- Media Library linking now guards against a repeated/stale export when `exported_asset_id` is already set.
+- Saved source was read back and the three changes were confirmed. Base44 status reported `ready` and the updated preview was opened.
+- Checkpoint: `6b0d4586dd3729bed12eb7f5` (`Moment Hunter — validated offsets and safe record cleanup`).
+
+This is not a build or browser acceptance result. Independent `npm run build` and hands-on interaction testing remain outstanding; no deployment or publishing was performed.
