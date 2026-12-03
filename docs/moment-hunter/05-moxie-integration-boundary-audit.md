@@ -120,3 +120,29 @@ A subsequent source-level review identified and closed three edge cases unrelate
 The exact saved source was read back and all three changes were verified. Base44 status reported `ready`; the updated preview was opened. Checkpoint: `6b0d4586dd3729bed12eb7f5`.
 
 No independent build or browser-driven acceptance test has been run. This pass does not change the Moxie conclusion: no authoritative producer contract or authenticated event transport has been verified, so no adapter or listener was added.
+
+
+## Twitch OAuth and token-storage hardening (2026-12-03)
+
+A read-only review of Studio's existing Twitch integration found two issues in the pre-existing flow:
+
+1. The OAuth request asked for `user:read:email`, `channel:read:stream_key`, and `channel:manage:broadcast`, although the inspected Studio code only uses the stream-key permission. The request now asks only for `channel:read:stream_key`. It does not request chat, email, or channel-management permission.
+2. The existing stream-key helper called `GET /helix/channels` and looked for a `stream_key` field. Twitch documents stream-key retrieval at `GET /helix/streams/key?broadcaster_id=...`, with a user access token carrying `channel:read:stream_key`. The helper now calls the documented endpoint and keeps the returned key server-side. References: [Twitch Get Stream Key](https://dev.twitch.tv/docs/api/reference/streams) and [Twitch channel information](https://dev.twitch.tv/docs/api/reference/channels).
+
+A further token-access review found that `TwitchAccount` held access and refresh tokens while its former row-level rules allowed the record owner and app admins to read the entity directly. The entity has now been hardened:
+
+- Added an explicit `owner_user_id` field.
+- Closed app-user entity reads and writes; create/update/delete are restricted to a server-only sentinel condition, while trusted server routes use the service-role client.
+- Updated server functions to query the account by the authenticated Studio user's `owner_user_id`, and to perform ownership checks before disconnecting or using an account.
+- Updated the OAuth callback to bind the account to the user who initiated the state and reject an account already linked to another Studio user.
+- Code search confirmed all account reads use the owner-scoped server-side path; no client-side `TwitchAccount.list` calls remain.
+
+The `TwitchAccount` collection was confirmed empty after the schema and code changes, so no existing token records needed migration. No Twitch authorization was performed, no secrets were read or changed, and no test broadcast was sent.
+
+Checkpoints:
+- `6b11e7700a08be25ece9d109` — least-privilege OAuth and correct stream-key endpoint.
+- `6b11e81dfbf164708cd2f0b7` — server-only token records and owner-scoped access.
+
+Base44 reported the app `ready` and the preview opened successfully. The status response also continues to show an earlier pending `set_secrets` user-input request. The independent shell/build check remains unavailable under the current Base44 plan, so this is source-readback and platform-preview verification, not a full build or end-to-end OAuth test.
+
+This does not unblock Moxie: no authoritative Moxie event producer or transport has been verified, and no chat listener or EventSub subscription was added.
