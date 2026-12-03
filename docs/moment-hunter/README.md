@@ -37,7 +37,8 @@
 - Retired Veya UI/route/helpers were removed; historical schema fields remain dormant for audit compatibility.
 - A misleading score explanation was corrected so it no longer names unverified external signal sources.
 - Studio currently reports Base44 preview status `ready`; this is not a production deployment or an independent local build/test.
-- The latest Moment Hunter checkpoint is `6b0d436b577ccc8169f807c1` (load retry, partial-save cleanup, and score calibration).
+- Moment Hunter reliability checkpoints: `6b0d436b577ccc8169f807c1` (load retry, partial-save cleanup, score calibration) and `6b0d4586dd3729bed12eb7f5` (offset validation and safe record cleanup).
+- Latest integration checkpoints: `6b11e7700a08be25ece9d109` (least-privilege Twitch consent and correct stream-key endpoint) and `6b11e81dfbf164708cd2f0b7` (server-only Twitch token records and owner-scoped access).
 - Studio `low_resource_mode` was observed OFF and was not changed. The saved theme remains Dark; the prepared Light palette requires the user to select Light in existing settings.
 - The initial Builder implementation turn consumed approximately 2.14 Builder credits. Later direct source edits and checkpoints used no additional Builder credits.
 
@@ -46,10 +47,10 @@
 - No authoritative Moxie event interface has been found in the inspected Studio source or accessible FlyPz app/repository source. Do not invent an API or create another listener.
 - FLYPZ REACTIVE contains an existing Twitch EventSub overlay-alert path, but it does not subscribe to Twitch chat messages, contains no Moxie integration, and had zero TwitchConnection/EventLog records in the inspected snapshot. It is not a verified Moxie event source.
 - Studio's first-party FlyPz Engine provider is active in configuration but has no endpoint and remains unconfigured. It is a separate on-demand media engine, not a Moxie runtime.
-- Twitch authorization/credentials for Studio were previously blocked; no credentials were changed.
+- Studio's Twitch secret names are present, but their values were not read or validated. No Twitch account is linked and no OAuth authorization was performed. The existing OAuth flow now requests only `channel:read:stream_key`; Twitch callback URL registration remains unverified.
 - Growth Engine remains a separate app. No Moment Hunter cross-app handoff or public publishing has been performed.
 - Automatic trimming/rendering and platform publishing remain unimplemented; manual workflow/export is the current boundary.
-- No independent `npm run build` or manual browser interaction test has been completed after the latest direct code refinements.
+- No independent `npm run build` or manual browser interaction test has been completed after the latest direct code refinements. The Base44 status reports `ready`, but also reports an outstanding `set_secrets` user-input request from an earlier Builder operation; no secrets were changed in this work.
 
 ## Repository and release state
 
