@@ -18,3 +18,7 @@ Do not copy the player into aliases or create a second radio runtime. Update `fu
 ## Listener call-in
 
 Call-ins use the FlyPzTa Discord server. Joining the server does not automatically put a caller on-air: the host must admit the caller in Discord and include Discord voice audio in the broadcast mix. This is a Discord voice call-in, not a PSTN telephone line.
+
+## Lightstream host audio routing
+
+For a Discord voice call-in, open Discord in a Chrome or Edge tab. In Lightstream Studio, add a Screenshare layer for that tab and enable Share Audio; confirm the resulting audio source in the Audio Mixer. The visual layer can be hidden or removed while retaining its audio. Add the host microphone as a separate Audio Source and test levels privately before broadcasting. Prefer capturing only the Discord tab rather than the entire desktop to avoid sending unrelated system audio. See the official [Lightstream screenshare guide](https://support.golightstream.com/hc/en-us/articles/39312035373849-How-do-I-share-my-screen) and [microphone guide](https://support.golightstream.com/hc/en-us/articles/28851663569561-How-do-I-add-my-microphone).
