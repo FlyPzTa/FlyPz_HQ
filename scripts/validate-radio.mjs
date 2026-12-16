@@ -40,14 +40,16 @@ try {
 }
 
 const addMusic = read("radio/add-track.html");
-const addMusicScript = addMusic.match(/<script>([\\s\\S]*?)<\\/script>/);
-if (!addMusicScript) fail("music helper script is missing");
-if (!addMusic.includes("radio/playlist.json") && !addMusic.includes("./playlist.json")) fail("music helper must read the canonical playlist");
-if (!addMusicScript[1].includes("track-(\\\\d+)")) fail("music helper track ID generation pattern is missing");
-if (!addMusicScript[1].includes("\\\\.r2\\\\.dev")) fail("music helper public R2 URL validation is missing");
+const addMusicStart = addMusic.indexOf("<script>");
+const addMusicEnd = addMusic.indexOf("</script>", addMusicStart);
+if (addMusicStart < 0 || addMusicEnd < 0) fail("music helper script is missing");
+const addMusicScript = addMusic.slice(addMusicStart + 8, addMusicEnd);
+if (!addMusic.includes("./playlist.json")) fail("music helper must read the canonical playlist");
+if (!addMusicScript.includes(String.raw`track-(\d+)`)) fail("music helper track ID generation pattern is missing");
+if (!addMusicScript.includes(String.raw`\.r2\.dev`)) fail("music helper public R2 URL validation is missing");
 const addMusicTemp = join(tmpdir(), "flypz-radio-add-music-check-" + process.pid + ".mjs");
 try {
-  writeFileSync(addMusicTemp, addMusicScript[1], "utf8");
+  writeFileSync(addMusicTemp, addMusicScript, "utf8");
   execFileSync(process.execPath, ["--check", addMusicTemp], { stdio: "pipe" });
 } catch (error) {
   fail("music helper JavaScript syntax check failed: " + (error.stderr?.toString() || error.message));
