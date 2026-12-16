@@ -21,7 +21,7 @@ Call-ins use the FlyPzTa Discord server. Joining the server does not automatical
 
 ## Adding tracks
 
-See [`ADD-MUSIC.md`](./ADD-MUSIC.md) for the safe music-library workflow. The canonical catalogue is `playlist.json`; new public audio URLs are validated before deployment.
+Use [`add-track.html`](./add-track.html) for the guided track-entry builder and [`ADD-MUSIC.md`](./ADD-MUSIC.md) for the full upload workflow. The canonical catalogue is `playlist.json`; new public audio URLs are validated before deployment.
 
 ## Lightstream host audio routing
 
