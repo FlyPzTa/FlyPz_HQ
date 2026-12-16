@@ -57,20 +57,8 @@ try {
   try { unlinkSync(addMusicTemp); } catch {}
 }
 
-const addTrack = read("radio/add-track.html");
-const helperScript = addTrack.match(/<script>([\\s\\S]*?)<\\/script>/);
-if (!helperScript) fail("add-track helper script is missing");
-if (!addTrack.includes("lastBuiltKey") || !addTrack.includes("next available ID")) fail("add-track helper must protect unique IDs across a multi-track session");
-if (!addTrack.includes("OPEN OFFICIAL PLAYLIST EDITOR")) fail("add-track helper is missing the official playlist editor link");
-const helperTemp = join(tmpdir(), "flypz-radio-helper-check-" + process.pid + ".mjs");
-try {
-  writeFileSync(helperTemp, helperScript[1], "utf8");
-  execFileSync(process.execPath, ["--check", helperTemp], { stdio: "pipe" });
-} catch (error) {
-  fail("add-track helper JavaScript syntax check failed: " + (error.stderr?.toString() || error.message));
-} finally {
-  try { unlinkSync(helperTemp); } catch {}
-}
+if (!addMusic.includes("lastBuiltKey") || !addMusic.includes("next available ID")) fail("music helper must protect unique IDs across a multi-track session");
+if (!addMusic.includes("OPEN OFFICIAL PLAYLIST EDITOR")) fail("music helper is missing the official playlist editor link");
 if (!player.includes("THE PRODUCER BOOTH") || !player.includes("initProducerBooth")) fail("live Producer Booth controls are missing");
 
 const index = read("radio/index.html");
