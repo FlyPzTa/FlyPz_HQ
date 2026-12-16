@@ -74,7 +74,8 @@ function speakShow(lines){
     $('djLine').textContent='ON AIR · '+queue[0].name+' IN THE MIX';
     const next=()=>{
       if(n>=queue.length){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}return}
-      const part=queue[n++],u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
+      const part=queue[n++];if(part.host==='moxie'?!moxieOn:!hypeOn)return next();
+      const u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
       if(v)u.voice=v;
       u.rate=part.host==='hype'?1.06:.96;u.pitch=part.host==='hype'?1.18:.90;u.volume=1;
       $('djLine').textContent=(part.host==='hype'?'HYPE WOMAN':'MOXIE')+' · '+part.text;
@@ -198,8 +199,8 @@ function initDjControls(){
   $('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);
   $('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);
   $('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);
-  $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);saveDjPrefs()};
-  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);saveDjPrefs()};
+  $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
+  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
   $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);if(scratchOn)scheduleScratch();else if(scratchTimer)clearTimeout(scratchTimer);saveDjPrefs()};
   const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('Moxie checking the mic. You are listening to FlyPZ FM. Stay tuned, trouble is on the way.',false);$('moxieBtn').after(testM);
   const testH=document.createElement('button');testH.textContent='TEST HYPE';testH.onclick=()=>speakDrop('Everybody make some noise! This is FlyPZ FM! Turn it all the way up!',true);$('hypeBtn').after(testH);
@@ -217,7 +218,7 @@ function prev(){if(current<0){load(0);return}if(audio.currentTime>3){audio.curre
 function start(){if(current<0)load(0,true);else audio.play().then(()=>{setState(true);scheduleShowClock();if(moxieOn||hypeOn)speakShow([{host:'moxie',name:'MOXIE',text:'We are back on the air. FlyPZ dot F M. Welcome to the Flipside.'},{host:'hype',name:'HYPE WOMAN',text:'Turn it up! The show is yours!' }].filter(p=>p.host==='moxie'?moxieOn:hypeOn))}).catch(()=>setState(false))}
 function stop(){audio.pause();audio.currentTime=0;setState(false);update()}
 $('startBtn').onclick=()=>started?stop():start();$('toggleBtn').onclick=()=>audio.paused?start():(audio.pause(),update());$('miniPlay').onclick=()=>audio.paused?start():(audio.pause(),update());$('nextBtn').onclick=next;$('prevBtn').onclick=prev;$('shuffleBtn').onclick=()=>{shuffle=!shuffle;$('shuffleBtn').style.borderColor=shuffle?'var(--gold)':'var(--line)'};$('repeatBtn').onclick=()=>{repeat=!repeat;$('repeatBtn').style.borderColor=repeat?'var(--gold)':'var(--line)'};
-if(!localStorage.getItem('flypz_dj_prefs'))audio.volume=.8;$('volume').value=String(audio.volume);$('volume').oninput=e=>{audio.volume=Number(e.target.value);saveDjPrefs()};
+if(!localStorage.getItem('flypz_dj_prefs'))audio.volume=.8;$('volume').value=String(audio.volume);$('volume').oninput=e=>{const level=Number(e.target.value);if(showBusy){duckedVolume=level;audio.volume=Math.min(level,.10)}else audio.volume=level;saveDjPrefs()};
 $('search').oninput=e=>{query=e.target.value.toLowerCase().trim();render()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));render()});
 $('list').onclick=e=>{let p=e.target.closest('[data-play]'),f=e.target.closest('[data-fav]');if(p)load(Number(p.dataset.play),true);if(f){let id=f.dataset.fav,v=favs();saveFavs(v.includes(id)?v.filter(x=>x!==id):[...v,id]);render()}};
 $('progress').onclick=e=>{if(audio.duration){let r=e.currentTarget.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration}};
