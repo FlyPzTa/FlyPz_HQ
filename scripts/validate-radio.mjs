@@ -21,7 +21,7 @@ for (const [index, track] of tracks.entries()) {
 }
 
 const player = read("radio/full-player.html");
-const scriptMatch = player.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+const scriptMatch = player.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!scriptMatch) fail("canonical player module script is missing");
 if (!player.includes("fetch('./playlist.json'") || player.includes("const TRACKS=[")) fail("player must load the single canonical playlist.json");
 if (!player.includes("audio.onerror=")) fail("audio error recovery feedback is missing");
