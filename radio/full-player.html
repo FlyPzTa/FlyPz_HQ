@@ -24,7 +24,7 @@ window.addEventListener('resize',()=>{sizeEq();runEq()});document.addEventListen
 
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
-let moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null,lastShowSegment=-1,showOpened=false;
+let moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null,lastShowSegment=-1,recentShowSegments=[],showOpened=false;
 try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs')||'{}');if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(typeof p.moxieVoice==='string')moxieVoiceName=p.moxieVoice;if(typeof p.hypeVoice==='string')hypeVoiceName=p.hypeVoice;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
 function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs',JSON.stringify({moxie:moxieOn,hype:hypeOn,scratch:scratchOn,moxieVoice:moxieVoiceName,hypeVoice:hypeVoiceName,volume:showBusy&&duckedVolume!==null?duckedVolume:audio.volume}))}catch{}}
 const djLines=[
@@ -238,14 +238,14 @@ function scratch(){
     $('djLine').textContent='DJ TRANSITION · VINYL SCRATCH';
   }catch(e){}
 }
-function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment);const pick=pool[Math.floor(Math.random()*pool.length)]??0;lastShowSegment=pick;const item=showSegments[pick];const segment=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy){$('djLine').textContent='SEGMENT · '+item.name;speakShow(segment)}scheduleShowClock()},95000+Math.random()*45000)}
-function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},65000+Math.random()*45000)}
+function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment&&!recentShowSegments.includes(i));const pick=pool[Math.floor(Math.random()*pool.length)]??0;lastShowSegment=pick;recentShowSegments.push(pick);if(recentShowSegments.length>3)recentShowSegments.shift();const item=showSegments[pick];const segment=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy){$('djLine').textContent='SEGMENT · '+item.name;speakShow(segment)}scheduleShowClock()},120000+Math.random()*60000)}
+function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},105000+Math.random()*60000)}
 function runNextSegment(){
   if(audio.paused){$('djLine').textContent='START RADIO BEFORE RUNNING A LIVE SEGMENT';return}
   if(showBusy){$('djLine').textContent='CURRENT SEGMENT IS STILL ON AIR';return}
-  const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment);
+  const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment&&!recentShowSegments.includes(i));
   const pick=pool[Math.floor(Math.random()*pool.length)]??0,item=showSegments[pick];
-  lastShowSegment=pick;
+  lastShowSegment=pick;recentShowSegments.push(pick);if(recentShowSegments.length>3)recentShowSegments.shift();
   const lines=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);
   if(!lines.length){$('djLine').textContent='TURN ON AT LEAST ONE HOST';return}
   $('djLine').textContent='LIVE SEGMENT · '+item.name;
