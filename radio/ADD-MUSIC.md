@@ -17,7 +17,7 @@ The existing `flypz-radio` R2 bucket is the intended long-term home for new musi
 
 ## Track entry format
 
-Append a new object to the JSON array. Keep every existing track. Use a unique stable ID; the next ID after the current 63-track catalogue is `track-064`.
+Append each generated object to the JSON array. Keep every existing track. The guided [`add-track.html`](./add-track.html) helper reads the current catalogue and assigns the next stable ID automatically (currently `track-064`). It advances the ID when you build another different entry in the same session, and prevents an accidental duplicate build of the exact same entry.
 
 ```json
 {
