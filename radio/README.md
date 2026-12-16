@@ -5,8 +5,8 @@ This folder is the published FlyPZ.fm radio surface in the `FlyPzTa/FlyPz_HQ` Gi
 ## Canonical files
 
 - `full-player.html` — the **only canonical player application**. All player UI, DJ behavior, mini mode, broadcast mode and call-in entry point live here.
-- `playlist.json` — the **only canonical track catalogue**. Add, edit or remove tracks here; do not maintain a second playlist in HTML.
-- `call-in.html` — the Discord listener-line landing page and caller instructions. The live host still admits callers and routes Discord voice audio into the broadcast.
+- `playlist.json` — the **only canonical track catalogue**. Each track has a stable `id` used by Favorites. Add, edit or remove tracks here; do not maintain a second playlist in HTML. The player validates required metadata and media URL origin before enabling playback.
+- `call-in.html` — the Discord listener-line landing page and caller instructions. The live host still admits callers and routes Discord voice audio into the broadcast. Suggested voice-room name: `🎙️ THE FLIPSIDE — ON AIR`; this is a recommended name, not a claim that the channel has already been created.
 
 ## Compatibility URLs (not separate apps)
 
