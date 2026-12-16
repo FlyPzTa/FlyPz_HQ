@@ -24,7 +24,7 @@ window.addEventListener('resize',()=>{sizeEq();runEq()});document.addEventListen
 
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
-let moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null,lastShowSegment=-1,showOpened=false;
+let moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null,lastShowSegment=-1,recentShowSegments=[],showOpened=false;
 try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs')||'{}');if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(typeof p.moxieVoice==='string')moxieVoiceName=p.moxieVoice;if(typeof p.hypeVoice==='string')hypeVoiceName=p.hypeVoice;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
 function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs',JSON.stringify({moxie:moxieOn,hype:hypeOn,scratch:scratchOn,moxieVoice:moxieVoiceName,hypeVoice:hypeVoiceName,volume:showBusy&&duckedVolume!==null?duckedVolume:audio.volume}))}catch{}}
 const djLines=[
@@ -155,8 +155,27 @@ const showSegments=[
   {host:'moxie',name:'MOXIE',text:'The No-Skip Test is simple. If the track catches you before the hook, it stays in rotation. If it takes a minute, give it a fair listen. We are not a skip-happy operation.'},
   {host:'hype',name:'HYPE WOMAN',text:'No lazy listening! Give the beat a chance to introduce itself!'},
   {host:'moxie',name:'MOXIE',text:'Your ears are the jury. The next track is the evidence.'}
+ ]},
+ {name:'THE BASS CHECK',lines:[
+  {host:'moxie',name:'MOXIE',text:'Bass check. If the low end is shaking the room, keep it clean. Big sound is nothing without control. We want impact, not a blown speaker.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Feel that kick, catch that rhythm, and give the speakers a little respect! This is a whole frequency, not a volume contest!'},
+  {host:'moxie',name:'MOXIE',text:'Levels are a language. Make yours say something.'}
+ ]},
+ {name:'THE TWO-SIDE TEST',lines:[
+  {host:'moxie',name:'MOXIE',text:'The two-side test. Side one: what people expect. Side two: what you actually bring. The Flipside only plays side two.'},
+  {host:'hype',name:'HYPE WOMAN',text:'No predictable moves, no copycat energy. Switch the angle and surprise the whole room!'},
+  {host:'moxie',name:'MOXIE',text:'Different side of the dial. Same high standard.'}
+ ]},
+ {name:'THE NIGHT SHIFT',lines:[
+  {host:'moxie',name:'MOXIE',text:'Night shift roll call. For the late builders, the quiet grinders, and the people turning a blank screen into something real. This hour belongs to you.'},
+  {host:'hype',name:'HYPE WOMAN',text:'If everybody else logged off, that just means you have room to make your move. Keep building!'},
+  {host:'moxie',name:'MOXIE',text:'No audience required to do the work. FlyPZ FM sees the effort.'}
+ ]},
+ {name:'THE REDLINE REPORT',lines:[
+  {host:'moxie',name:'MOXIE',text:'The Redline Report. No borrowed headlines, no fake scoreboards, no inflated stories. We keep it simple: show the work, respect the craft, and let the results speak.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Leave the excuses behind, take the energy with you, and make the next move unforgettable!'},
+  {host:'moxie',name:'MOXIE',text:'That is the last word. Until the next cut, stay on the Flipside.'}
  ]}
-
 ];
 
 function stationDrop(track){
@@ -217,14 +236,14 @@ function scratch(){
     $('djLine').textContent='DJ TRANSITION · VINYL SCRATCH';
   }catch(e){}
 }
-function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment);const pick=pool[Math.floor(Math.random()*pool.length)]??0;lastShowSegment=pick;const item=showSegments[pick];const segment=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy){$('djLine').textContent='SEGMENT · '+item.name;speakShow(segment)}scheduleShowClock()},95000+Math.random()*45000)}
-function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},65000+Math.random()*45000)}
+function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment&&!recentShowSegments.includes(i));const pick=pool[Math.floor(Math.random()*pool.length)]??0;lastShowSegment=pick;recentShowSegments.push(pick);if(recentShowSegments.length>3)recentShowSegments.shift();const item=showSegments[pick];const segment=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy){$('djLine').textContent='SEGMENT · '+item.name;speakShow(segment)}scheduleShowClock()},120000+Math.random()*60000)}
+function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},105000+Math.random()*60000)}
 function runNextSegment(){
   if(audio.paused){$('djLine').textContent='START RADIO BEFORE RUNNING A LIVE SEGMENT';return}
   if(showBusy){$('djLine').textContent='CURRENT SEGMENT IS STILL ON AIR';return}
-  const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment);
+  const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment&&!recentShowSegments.includes(i));
   const pick=pool[Math.floor(Math.random()*pool.length)]??0,item=showSegments[pick];
-  lastShowSegment=pick;
+  lastShowSegment=pick;recentShowSegments.push(pick);if(recentShowSegments.length>3)recentShowSegments.shift();
   const lines=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);
   if(!lines.length){$('djLine').textContent='TURN ON AT LEAST ONE HOST';return}
   $('djLine').textContent='LIVE SEGMENT · '+item.name;
