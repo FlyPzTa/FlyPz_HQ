@@ -25,6 +25,8 @@ window.addEventListener('resize',()=>{sizeEq();runEq()});document.addEventListen
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
 let moxieOn=true,hypeOn=true,scratchOn=true,scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null,lastShowSegment=-1,showOpened=false;
+try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs')||'{}');if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
+function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs',JSON.stringify({moxie:moxieOn,hype:hypeOn,scratch:scratchOn,volume:audio.volume}))}catch{}}
 const djLines=[
   "You're locked into Fly P Z dot F M. I'm Moxie. Keep your hands inside the ride and your expectations low.",
   "Moxie on the mic. The playlist has better aim than half the lobby.",
@@ -55,7 +57,8 @@ const hypeLines=[
 ];
 function chooseVoice(female){
   const voices=window.speechSynthesis?.getVoices?.()||[];
-  const femalePattern=/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa/i,malePattern=/david|mark|guy|daniel|alex|tom|ryan|george/i;const scored=voices.map(v=>{const name=(v.name+' '+v.voiceURI).toLowerCase(),isFemale=femalePattern.test(name);return {v,score:female?(isFemale?4:0):(!isFemale&&malePattern.test(name)?4:0)}});
+  const femalePattern=/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa|michelle|sara/i,malePattern=/david|mark|guy|daniel|alex|tom|ryan|george|james|christopher/i;
+  const scored=voices.map(v=>{const name=(v.name+' '+v.voiceURI).toLowerCase(),isFemale=femalePattern.test(name),isMale=malePattern.test(name),english=/^en([-_]|$)/i.test(v.lang||'');return {v,score:(female?(isFemale?8:isMale?-3:0):(isMale?8:isFemale?-3:0))+(english?3:0)+(v.default?1:0)}});
   return scored.sort((a,b)=>b.score-a.score)[0]?.v||null;
 }
 function stopShowVoices(){
@@ -166,9 +169,14 @@ function scratch(){
 function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment);const pick=pool[Math.floor(Math.random()*pool.length)]??0;lastShowSegment=pick;const item=showSegments[pick];const segment=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy){$('djLine').textContent='SEGMENT · '+item.name;speakShow(segment)}scheduleShowClock()},95000+Math.random()*45000)}
 function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},65000+Math.random()*45000)}
 function initDjControls(){
-  $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn)};
-  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn)};
-  $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn)};const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('Moxie checking the mic. You are listening to FlyPZ FM. Stay tuned, trouble is on the way.',false);$('moxieBtn').after(testM);const testH=document.createElement('button');testH.textContent='TEST HYPE';testH.onclick=()=>speakDrop('Everybody make some noise! This is FlyPZ FM! Turn it all the way up!',true);$('hypeBtn').after(testH);
+  $('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);
+  $('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);
+  $('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);
+  $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);saveDjPrefs()};
+  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);saveDjPrefs()};
+  $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);if(scratchOn)scheduleScratch();else if(scratchTimer)clearTimeout(scratchTimer);saveDjPrefs()};
+  const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('Moxie checking the mic. You are listening to FlyPZ FM. Stay tuned, trouble is on the way.',false);$('moxieBtn').after(testM);
+  const testH=document.createElement('button');testH.textContent='TEST HYPE';testH.onclick=()=>speakDrop('Everybody make some noise! This is FlyPZ FM! Turn it all the way up!',true);$('hypeBtn').after(testH);
 }
 
 function setState(on){started=on;if(on)runEq();else pauseEq();$('statusDot').classList.toggle('active',on);$('miniDot').classList.toggle('active',on);$('statusText').textContent=on?'PLAYER PLAYING · READY FOR LIGHTSTREAM':'PLAYER STOPPED · START WHEN READY';$('statePill').textContent=on?'● PLAYING':'● STANDBY';$('statePill').style.color=on?'var(--green)':'var(--muted)';}
@@ -183,7 +191,7 @@ function prev(){if(current<0){load(0);return}if(audio.currentTime>3){audio.curre
 function start(){if(current<0)load(0,true);else audio.play().then(()=>{setState(true);scheduleShowClock();if(moxieOn||hypeOn)speakShow([{host:'moxie',name:'MOXIE',text:'We are back on the air. FlyPZ dot F M. Welcome to the Flipside.'},{host:'hype',name:'HYPE WOMAN',text:'Turn it up! The show is yours!' }].filter(p=>p.host==='moxie'?moxieOn:hypeOn))}).catch(()=>setState(false))}
 function stop(){audio.pause();audio.currentTime=0;setState(false);update()}
 $('startBtn').onclick=()=>started?stop():start();$('toggleBtn').onclick=()=>audio.paused?start():(audio.pause(),update());$('miniPlay').onclick=()=>audio.paused?start():(audio.pause(),update());$('nextBtn').onclick=next;$('prevBtn').onclick=prev;$('shuffleBtn').onclick=()=>{shuffle=!shuffle;$('shuffleBtn').style.borderColor=shuffle?'var(--gold)':'var(--line)'};$('repeatBtn').onclick=()=>{repeat=!repeat;$('repeatBtn').style.borderColor=repeat?'var(--gold)':'var(--line)'};
-$('volume').oninput=e=>audio.volume=Number(e.target.value);audio.volume=.8;
+$('volume').value=String(audio.volume||.8);$('volume').oninput=e=>{audio.volume=Number(e.target.value);saveDjPrefs()};if(!localStorage.getItem('flypz_dj_prefs'))audio.volume=.8;
 $('search').oninput=e=>{query=e.target.value.toLowerCase().trim();render()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));render()});
 $('list').onclick=e=>{let p=e.target.closest('[data-play]'),f=e.target.closest('[data-fav]');if(p)load(Number(p.dataset.play),true);if(f){let id=f.dataset.fav,v=favs();saveFavs(v.includes(id)?v.filter(x=>x!==id):[...v,id]);render()}};
 $('progress').onclick=e=>{if(audio.duration){let r=e.currentTarget.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration}};
