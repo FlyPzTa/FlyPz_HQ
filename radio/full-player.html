@@ -24,7 +24,7 @@ window.addEventListener('resize',()=>{sizeEq();runEq()});document.addEventListen
 
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
-let moxieOn=true,hypeOn=true,scratchOn=true,scratchCtx=null,dropTimer=null,scratchTimer=null,dropCount=0;
+let moxieOn=true,hypeOn=true,scratchOn=true,scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0;
 const djLines=[
   "You're locked into Fly P Z dot F M. I'm Moxie. Keep your hands inside the ride and your expectations low.",
   "Moxie on the mic. The playlist has better aim than half the lobby.",
@@ -32,7 +32,12 @@ const djLines=[
   "This is FlyPZ dot FM. No skips in the energy, only questionable decisions.",
   "Somebody check the scoreboard. The confidence in this room is wildly unearned.",
   "Moxie here. Turn it up. Your neighbors were getting too comfortable.",
-  "We play the heat, not the excuses. Stay right here."
+  "We play the heat, not the excuses. Stay right here.",
+  "Quick station check: confidence is high, patience is low, and the music is doing exactly what it came here to do.",
+  "Moxie back in your speakers. If your squad is arguing, let them argue on mute. This is the good part.",
+  "A little reminder from your favorite troublemaker: hydrate, lock in, and stop blaming the controller.",
+  "You are not stuck in traffic. You are the traffic. FlyPZ FM is keeping the whole lane moving.",
+  "We have more heat in this rotation than excuses in a post-match lobby. Stay with me."
 ];
 const hypeLines=[
   "FLY P Z! TURN THAT UP!",
@@ -41,11 +46,16 @@ const hypeLines=[
   "You heard it here first! FlyPZ dot F M!",
   "Too much talk? Bring receipts! Let's go!",
   "Big energy only! Don't come in here half charged!",
-  "Who runs this frequency? FLY P Z!"
+  "Who runs this frequency? FLY P Z!",
+  "Hey, hey! Do not touch that dial! The energy is just getting started!",
+  "Shout out to everybody grinding, creating, and making noise. We see you!",
+  "If you came for quiet, you took a wrong turn! FLY P Z!",
+  "Turn it up for the ones who show up and put in work!",
+  "The vibe check is complete! You passed. Now make some noise!"
 ];
 function chooseVoice(female){
   const voices=window.speechSynthesis?.getVoices?.()||[];
-  const pattern=female?/\\b(female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa)\\b/i:/\\b(male|man|david|mark|guy|daniel|alex|tom|ryan|george)\\b/i;const scored=voices.map(v=>({v,score:pattern.test(v.name+' '+v.voiceURI)?3:0}));
+  const pattern=female?/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa/i:/^$a/;
   return scored.sort((a,b)=>b.score-a.score)[0]?.v||null;
 }
 function speakDrop(line,female=false){
@@ -54,8 +64,8 @@ function speakDrop(line,female=false){
     window.speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(line),v=chooseVoice(female);
     if(v)u.voice=v;
-    u.rate=female?1.08:.98;u.pitch=female?1.18:.92;u.volume=Math.max(.25,Math.min(1,Number($('volume')?.value||.8)));
-    const prior=audio.volume;audio.volume=Math.min(prior,.30);
+    u.rate=female?1.04:.96;u.pitch=female?1.22:.88;u.volume=1;
+    const prior=audio.volume;audio.volume=Math.min(prior,.12);
     $('djLine').textContent=(female?'HYPE WOMAN':'MOXIE')+' · '+line;
     u.onend=()=>{audio.volume=prior};
     u.onerror=()=>{audio.volume=prior};
@@ -79,7 +89,7 @@ function stationDrop(track){
     }else if(hypeOn){
       speakDrop(hypeLines[Math.floor(Math.random()*hypeLines.length)],true);
     }
-  },1350);
+  },2200);
 }
 function scratch(){
   if(!scratchOn)return;
@@ -98,11 +108,12 @@ function scratch(){
     $('djLine').textContent='DJ TRANSITION · VINYL SCRATCH';
   }catch(e){}
 }
+function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;const useHype=hypeOn&&(!moxieOn||dropCount%3===2);if(useHype){speakDrop(hypeLines[Math.floor(Math.random()*hypeLines.length)],true)}else if(moxieOn){speakDrop(djLines[Math.floor(Math.random()*djLines.length)],false)}scheduleShowClock()},85000+Math.random()*45000)}
 function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},65000+Math.random()*45000)}
 function initDjControls(){
   $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn)};
   $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn)};
-  $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn)};
+  $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn)};const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('Moxie checking the mic. You are listening to FlyPZ FM. Stay tuned, trouble is on the way.',false);$('moxieBtn').after(testM);const testH=document.createElement('button');testH.textContent='TEST HYPE';testH.onclick=()=>speakDrop('Everybody make some noise! This is FlyPZ FM! Turn it all the way up!',true);$('hypeBtn').after(testH);
 }
 
 function setState(on){started=on;if(on)runEq();else pauseEq();$('statusDot').classList.toggle('active',on);$('miniDot').classList.toggle('active',on);$('statusText').textContent=on?'RADIO ON AIR':'RADIO OFF · START WHEN READY';$('statePill').textContent=on?'● ON AIR':'● STANDBY';$('statePill').style.color=on?'var(--green)':'var(--muted)';}
@@ -122,7 +133,7 @@ $('search').oninput=e=>{query=e.target.value.toLowerCase().trim();render()};docu
 $('list').onclick=e=>{let p=e.target.closest('[data-play]'),f=e.target.closest('[data-fav]');if(p)load(Number(p.dataset.play),true);if(f){let id=Number(f.dataset.fav),v=favs();saveFavs(v.includes(id)?v.filter(x=>x!==id):[...v,id]);render()}};
 $('progress').onclick=e=>{if(audio.duration){let r=e.currentTarget.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration}};
 audio.ontimeupdate=()=>{$('bar').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%';$('elapsed').textContent=fmt(audio.currentTime);$('total').textContent=fmt(audio.duration||0)};
-audio.onended=()=>{if(scratchTimer)clearTimeout(scratchTimer);repeat?(audio.currentTime=0,audio.play()):next()};audio.onplay=()=>{setState(true);update();scheduleScratch()};audio.onpause=()=>{if(scratchTimer)clearTimeout(scratchTimer);if(!audio.ended){setState(false);update()}};
+audio.onended=()=>{if(scratchTimer)clearTimeout(scratchTimer);repeat?(audio.currentTime=0,audio.play()):next()};audio.onplay=()=>{setState(true);update();scheduleScratch();scheduleShowClock()};audio.onpause=()=>{if(showTimer)clearTimeout(showTimer);if(scratchTimer)clearTimeout(scratchTimer);if(!audio.ended){setState(false);update()}};
 $('shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('shareBtn').textContent='✓ Link copied';setTimeout(()=>$('shareBtn').textContent='↗ Share player',1800)}catch{prompt('Copy this player link:',location.href)}};
 $('miniBtn').onclick=()=>{let u=new URL(location.href);u.searchParams.set('mini','1');window.open(u,'flypz-mini','width=440,height=520,resizable=yes')};
 const params=new URLSearchParams(location.search);if(params.get('mini')==='1'){$('miniDock').classList.add('hidden');document.body.classList.add('mini-mode')}if(params.get('fullscreen')==='1'){document.body.classList.add('broadcast-mode','mini-mode');$('miniDock').classList.add('hidden')}const fsBtn=$('fullscreenBtn');function syncFullscreenButton(){if(fsBtn)fsBtn.textContent=document.fullscreenElement?'⤢ EXIT FULLSCREEN':'⛶ FULLSCREEN'}if(fsBtn){fsBtn.onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen()}else{await document.exitFullscreen()}}catch(err){fsBtn.textContent='FULLSCREEN UNAVAILABLE';setTimeout(syncFullscreenButton,2200)}};document.addEventListener('fullscreenchange',syncFullscreenButton);syncFullscreenButton()}
