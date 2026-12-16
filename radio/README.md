@@ -19,6 +19,10 @@ Do not copy the player into aliases or create a second radio runtime. Update `fu
 
 Call-ins use the FlyPzTa Discord server. Joining the server does not automatically put a caller on-air: the host must admit the caller in Discord and include Discord voice audio in the broadcast mix. This is a Discord voice call-in, not a PSTN telephone line.
 
+## Adding tracks
+
+See [`ADD-MUSIC.md`](./ADD-MUSIC.md) for the safe music-library workflow. The canonical catalogue is `playlist.json`; new public audio URLs are validated before deployment.
+
 ## Lightstream host audio routing
 
 For a live show, capture the FlyPZ.fm player tab in Lightstream Studio with **Add Layer → Screenshare → Share Audio** so music and on-player DJ speech reach the broadcast. Capture Discord from a separate Chrome or Edge tab as a second Screenshare audio source if the project permits it. Confirm both sources in the Audio Mixer. The visual layers can be hidden while retaining their audio. Add the host microphone separately with **Add Layer → Audio Source** and balance all three sources. If separate tab captures are not possible, Entire Screen with Share Audio is a fallback, but it includes all computer audio; close unrelated apps and disable notifications first. Test privately before broadcasting.
