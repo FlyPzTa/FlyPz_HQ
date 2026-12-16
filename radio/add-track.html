@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090b"><title>Add Music · FlyPZ.fm</title>
+<style>
+:root{color-scheme:dark;--bg:#08090b;--panel:#13171d;--line:#303640;--text:#f4f5f6;--muted:#a1a9b4;--red:#e32636;--gold:#d7ad55}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#45111b,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{max-width:760px;margin:auto;padding:28px 16px 60px}.panel{background:linear-gradient(145deg,#191e25,#101318);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:800}.title{font-size:clamp(32px,7vw,52px);line-height:1;margin:12px 0}.muted{color:var(--muted)}label{display:block;font-size:12px;font-weight:700;margin:14px 0 6px;color:#d8dce2}input{width:100%;background:#090c10;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}button,.link{display:inline-block;border:1px solid var(--line);border-radius:11px;padding:11px 15px;color:var(--text);background:#202630;text-decoration:none;font:inherit;font-weight:750;cursor:pointer;margin:6px 6px 0 0}.primary{background:var(--red);border-color:#f05b68}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#090c10;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:90px;font:13px/1.5 ui-monospace,monospace}.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#211c12;color:#e9dfc8;border-radius:0 9px 9px 0}.steps li{margin:9px 0}.status{min-height:24px;color:#9fe0bc;font-size:13px}
+</style></head>
+<body><main class="wrap">
+<div class="eyebrow">THE FLIPSIDE · MUSIC VAULT</div>
+<h1 class="title">ADD A NEW<br>TRACK.</h1>
+<p class="muted">A simple helper for the one official FlyPZ.fm music catalogue. No Base44 Integration Credits and no secret keys required.</p>
+<section class="panel">
+<div class="eyebrow">STEP 1 · HOST YOUR AUDIO</div>
+<p>Upload your MP3 to the <b>flypz-radio</b> bucket in Cloudflare R2. Copy its direct public HTTPS object URL and test that URL in a private browser window. Do not use a private or expiring link.</p>
+<div class="notice">Only make audio public if you own it or have permission to stream it. The existing library stays untouched until you publish the new catalogue.</div>
+<a class="link" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">OPEN CLOUDFLARE DASHBOARD ↗</a>
+</section>
+<section class="panel">
+<div class="eyebrow">STEP 2 · TRACK DETAILS</div>
+<label for="title">Track title</label><input id="title" maxlength="120" placeholder="e.g. Night Shift">
+<label for="artist">Artist / project</label><input id="artist" maxlength="120" placeholder="e.g. FlyPzTa">
+<label for="duration">Duration in seconds</label><input id="duration" type="number" min="1" max="7200" placeholder="e.g. 183">
+<label for="url">Direct public HTTPS audio URL</label><input id="url" type="url" placeholder="https://...">
+<button class="primary" id="build">BUILD TRACK ENTRY</button>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="result" id="result">Your new track entry will appear here.</div>
+<button id="copy" disabled>COPY TRACK ENTRY</button>
+<a class="link" id="edit" href="https://github.com/FlyPzTa/FlyPz_HQ/edit/main/radio/playlist.json" target="_blank" rel="noopener">OPEN OFFICIAL PLAYLIST EDITOR ↗</a>
+</section>
+<section class="panel">
+<div class="eyebrow">STEP 3 · PUBLISH SAFELY</div>
+<ol class="steps">
+<li>Build and copy the new track entry above.</li>
+<li>Open the official playlist editor. Add a comma after the previous final track object, then paste the new object before the closing square bracket.</li>
+<li>Keep the existing 63 entries. Do not replace the catalogue with only the new song.</li>
+<li>Commit the change to <b>main</b>. The automatic integrity check validates the track and the Pages branch publishes the updated radio.</li>
+<li>Refresh FlyPZ.fm and search for the new title.</li>
+</ol>
+<p class="muted">The helper reads the current playlist to calculate the next unique track ID. If it cannot load the catalogue, it will not invent an ID.</p>
+<a class="link" href="./">BACK TO FLYPZ.FM ↗</a>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let nextId=null,entry='';
+fetch('./playlist.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('playlist unavailable');return r.json()}).then(tracks=>{if(!Array.isArray(tracks)||!tracks.length)throw Error('invalid playlist');const nums=tracks.map(t=>Number(String(t.id||'').match(/^track-(\\d+)$/)?.[1])).filter(Number.isFinite);if(nums.length!==tracks.length)throw Error('track IDs need review');nextId='track-'+String(Math.max(...nums)+1).padStart(3,'0');$('status').textContent='Catalogue ready · '+tracks.length+' tracks · next ID '+nextId}).catch(()=>{$('status').textContent='Could not read the live catalogue. Refresh this page before building an entry.'});
+$('build').onclick=()=>{const title=$('title').value.trim(),artist=$('artist').value.trim(),duration=Number($('duration').value),url=$('url').value.trim();let parsed;try{parsed=new URL(url)}catch{}if(!nextId){$('status').textContent='Catalogue not ready. Refresh and try again.';return}if(!title||!artist||!Number.isInteger(duration)||duration<1||duration>7200||!parsed||parsed.protocol!=='https:'||!((parsed.hostname==='media.base44.com'&&parsed.pathname.startsWith('/files/public/6b116ce826f34796764ed020/'))||/^[a-z0-9-]+\\.r2\\.dev$/i.test(parsed.hostname))){$('status').textContent='Check the title, artist, whole-number duration and approved public HTTPS audio URL.';return}entry=JSON.stringify({id:nextId,title,artist,duration,url},null,2);$('result').textContent=entry;$('copy').disabled=false;$('status').textContent='Entry ready. The existing catalogue has not been changed.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(entry);$('status').textContent='Track entry copied.'}catch{$('status').textContent='Clipboard unavailable. Select and copy the entry above.'}};
+</script></body></html>
