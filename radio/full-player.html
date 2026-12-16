@@ -24,7 +24,7 @@ window.addEventListener('resize',()=>{sizeEq();runEq()});document.addEventListen
 
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
-let moxieOn=true,hypeOn=true,scratchOn=true,scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null;
+let moxieOn=true,hypeOn=true,scratchOn=true,scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null,lastShowSegment=-1,showOpened=false;
 const djLines=[
   "You're locked into Fly P Z dot F M. I'm Moxie. Keep your hands inside the ride and your expectations low.",
   "Moxie on the mic. The playlist has better aim than half the lobby.",
@@ -91,11 +91,13 @@ const showSegments=[
 
 function stationDrop(track){
   if(dropTimer)clearTimeout(dropTimer);
+  if(showBusy)return;
   dropCount++;
   const title=track?.title||'the next track',artist=track?.artist||'FlyPZ';
   dropTimer=setTimeout(()=>{
     if(audio.paused)return;
     const parts=[];
+    if(!showOpened){showOpened=true;if(moxieOn)parts.push({host:'moxie',name:'MOXIE',text:'Welcome to the Flipside. This is FlyPZ FM, broadcasting the soundtrack to your side of the internet. I am Moxie, your resident DJ and professional bad influence.'});if(hypeOn)parts.push({host:'hype',name:'HYPE WOMAN',text:'And I am here to bring the noise! Big energy, no apologies! Welcome to FlyPZ FM!'});}
     if(moxieOn)parts.push({host:'moxie',name:'MOXIE',text:(dropCount%2===0?'Moxie back on the mic. ':'You are locked into FlyPZ FM. ')+title+' by '+artist+'. Keep it right here.'});
     if(hypeOn&&dropCount%2===0)parts.push({host:'hype',name:'HYPE WOMAN',text:hypeLines[Math.floor(Math.random()*hypeLines.length)]});
     if(!parts.length)return;
@@ -119,7 +121,7 @@ function scratch(){
     $('djLine').textContent='DJ TRANSITION · VINYL SCRATCH';
   }catch(e){}
 }
-function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const segment=showSegments[Math.floor(Math.random()*showSegments.length)].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length)speakShow(segment);scheduleShowClock()},65000+Math.random()*30000)}
+function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}let pick=Math.floor(Math.random()*showSegments.length);if(showSegments.length>1&&pick===lastShowSegment)pick=(pick+1+Math.floor(Math.random()*(showSegments.length-1)))%showSegments.length;lastShowSegment=pick;const segment=showSegments[pick].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy)speakShow(segment);scheduleShowClock()},65000+Math.random()*30000)}
 function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},65000+Math.random()*45000)}
 function initDjControls(){
   $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn)};
