@@ -55,7 +55,7 @@ const hypeLines=[
 ];
 function chooseVoice(female){
   const voices=window.speechSynthesis?.getVoices?.()||[];
-  const preferred=female?['female','woman','zira','samantha','aria','jenny','emma','victoria','karen','susan','ava','natasha','tessa']:['male','david','mark','guy','daniel','alex','tom','ryan','george'];const scored=voices.map(v=>{const name=(v.name+' '+v.voiceURI).toLowerCase();return {v,score:preferred.some(n=>name.includes(n))?3:0}});
+  const femalePattern=/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa/i,malePattern=/david|mark|guy|daniel|alex|tom|ryan|george/i;const scored=voices.map(v=>{const name=(v.name+' '+v.voiceURI).toLowerCase(),isFemale=femalePattern.test(name);return {v,score:female?(isFemale?4:0):(!isFemale&&malePattern.test(name)?4:0)}});
   return scored.sort((a,b)=>b.score-a.score)[0]?.v||null;
 }
 function stopShowVoices(){
