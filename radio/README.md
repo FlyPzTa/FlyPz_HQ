@@ -4,9 +4,13 @@ This folder is the published FlyPZ.fm radio surface in the `FlyPzTa/FlyPz_HQ` Gi
 
 ## Canonical files
 
-- `full-player.html` — the **only canonical player application**. All player UI, DJ behavior, mini mode, broadcast mode and call-in entry point live here.
-- `playlist.json` — the **only canonical track catalogue**. Each track has a stable `id` used by Favorites. Add, edit or remove tracks here; do not maintain a second playlist in HTML. The player validates required metadata and media URL origin before enabling playback.
+- `full-player.html` — the **only canonical player application**. All player UI, DJ behavior, mini mode and broadcast mode live here.
+- `playlist.json` — the **only canonical track catalogue**. Each track has a stable `id` used by Favorites. Add, edit or remove tracks here; do not maintain a second playlist in HTML. The player validates required metadata and media URL origin before enabling playback. Favorites and DJ voice / volume settings are stored locally in each listener's browser.
 - `call-in.html` — the Discord listener-line landing page and caller instructions. The live host still admits callers and routes Discord voice audio into the broadcast. Suggested voice-room name: `🎙️ THE FLIPSIDE — ON AIR`; this is a recommended name, not a claim that the channel has already been created.
+
+## On-air controls
+
+The player includes Moxie and Hype Woman voice controls, a synthesized effects deck, and a Producer Booth for manually firing a show segment, station ID, or current-track introduction. Scheduled segments continue independently. Voice quality depends on the browser's installed speech voices.
 
 ## Compatibility URLs (not separate apps)
 
