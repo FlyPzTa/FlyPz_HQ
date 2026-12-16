@@ -7,7 +7,7 @@
 <div class="panel now"><div><div class="eyebrow">NOW PLAYING</div><div style="display:flex;gap:13px;align-items:center;margin-top:12px"><div class="art">FZ</div><div style="min-width:0"><div class="tracktitle" id="currentTitle">FlyPZ.fm is standing by</div><div class="artist" id="currentArtist">Press START RADIO to begin</div><div class="djline" id="djLine">MOXIE & THE HYPE WOMAN · ON-AIR TEAM STANDING BY</div>
 <div class="eq-shell" aria-label="Animated bass-driven music equalizer"><div class="eq-top"><span>BASS PULSE VISUALIZER</span><span id="eqMode">BASS PULSE</span></div><canvas id="eqCanvas" width="900" height="150"></canvas><div class="eq-foot"><span>LOW END</span><span class="eq-leds"><i></i><i></i><i></i><i></i><i></i></span><span>HIGH END</span></div></div></div></div><div class="progress" id="progress"><div class="bar" id="bar"></div></div><div class="times"><span id="elapsed">0:00</span><span id="total">0:00</span></div></div>
 <div class="controls"><button class="iconbtn" id="prevBtn" aria-label="Previous track">⏮</button><button class="play" id="toggleBtn">▶ PLAY</button><button class="iconbtn" id="nextBtn" aria-label="Next track">⏭</button><button class="iconbtn" id="shuffleBtn" aria-label="Shuffle">🔀</button><button class="iconbtn" id="repeatBtn" aria-label="Repeat">↻</button><button id="moxieBtn" class="selected">MOXIE ON</button><button id="hypeBtn" class="selected">HYPE ON</button><button id="scratchBtn" class="selected">SCRATCH ON</button><button class="fullscreen-only" id="fullscreenBtn" type="button" title="Enter screen-share fullscreen">⛶ FULLSCREEN</button><div class="volume">VOL <input id="volume" type="range" min="0" max="1" step=".01" value=".8"></div></div></div></section>
-<section class="panel library"><div class="libhead"><div><div class="eyebrow">THE MUSIC VAULT</div><h2>Track library</h2><div class="count" id="count">63 tracks available</div></div><input class="search" id="search" placeholder="Search tracks or artists…" aria-label="Search tracks or artists"></div><div class="filters"><button class="selected" data-filter="all">ALL TRACKS</button><button data-filter="flypz">FLYPZTA</button><button data-filter="district">DISTRICT</button><button data-filter="favorites">♥ FAVORITES</button></div><div class="list" id="list"></div></section><div class="foot">FlyPZ.fm · Playback starts only when you press START or PLAY. For a shared live show, capture this player tab in Lightstream; each listener’s page plays independently. No autoplay.</div></main>
+<section class="panel library"><div class="libhead"><div><div class="eyebrow">THE MUSIC VAULT</div><h2>Track library</h2><div class="count" id="count">63 tracks available</div></div><input class="search" id="search" placeholder="Search tracks or artists…" aria-label="Search tracks or artists"></div><div class="filters"><button class="selected" data-filter="all">ALL TRACKS</button><button data-filter="flypz">FLYPZTA</button><button data-filter="district">DISTRICT</button><button data-filter="favorites">♥ FAVORITES</button><a class="button" href="./add-track.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--gold);border-radius:10px;padding:9px 12px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.06em">＋ ADD MUSIC</a></div><div class="list" id="list"></div></section><div class="foot">FlyPZ.fm · Playback starts only when you press START or PLAY. For a shared live show, capture this player tab in Lightstream; each listener’s page plays independently. No autoplay.</div></main>
 <div class="mini" id="miniDock"><span class="dot" id="miniDot"></span><div><b id="miniTitle">FlyPZ.fm · OFF</b><div class="artist" id="miniArtist">Ready when you are</div></div><button id="miniPlay">START</button></div>
 <audio id="audio" preload="none"></audio>
 <script type="module">
@@ -74,7 +74,8 @@ function speakShow(lines){
     $('djLine').textContent='ON AIR · '+queue[0].name+' IN THE MIX';
     const next=()=>{
       if(n>=queue.length){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}return}
-      const part=queue[n++],u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
+      const part=queue[n++];if(part.host==='moxie'?!moxieOn:!hypeOn)return next();
+      const u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
       if(v)u.voice=v;
       u.rate=part.host==='hype'?1.06:.96;u.pitch=part.host==='hype'?1.18:.90;u.volume=1;
       $('djLine').textContent=(part.host==='hype'?'HYPE WOMAN':'MOXIE')+' · '+part.text;
@@ -128,7 +129,33 @@ const showSegments=[
   {host:'moxie',name:'MOXIE',text:'You are not parked beside the usual stations. This is FlyPZ FM: independent energy, original attitude, and a playlist with its own fingerprints.'},
   {host:'hype',name:'HYPE WOMAN',text:'No copy-paste energy over here. This is our frequency. Turn it up and make it yours!'},
   {host:'moxie',name:'MOXIE',text:'The Flipside. Different side of the dial.'}
+ ]},
+ {name:'THE FLIP FORECAST',lines:[
+  {host:'moxie',name:'MOXIE',text:'The Flip Forecast says expect heavy bass, scattered confidence, and a one hundred percent chance of somebody saying they were lagging.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Visibility is low, excuses are high, but the energy is rising! Secure your headset and proceed with greatness!'},
+  {host:'moxie',name:'MOXIE',text:'That forecast is unofficial, unlicensed, and somehow still more accurate than your last prediction.'}
+ ]},
+ {name:'THE REPLAY ROOM',lines:[
+  {host:'moxie',name:'MOXIE',text:'Welcome to the Replay Room. One question: are you proud of the last thing you made, or are you already planning how to make the next one better?'},
+  {host:'hype',name:'HYPE WOMAN',text:'Save the clip, study the moment, learn the lesson, then run it back! Growth looks good on you!'},
+  {host:'moxie',name:'MOXIE',text:'We do not live in the replay. We take the lesson and make a new moment.'}
+ ]},
+ {name:'BASSLINE BULLETIN',lines:[
+  {host:'hype',name:'HYPE WOMAN',text:'This just in: the bass is up, the mood is shifting, and the Flipside is officially in session!'},
+  {host:'moxie',name:'MOXIE',text:'Our top story: good music improves the room. Our second story: confidence does not count as proof. More at the top of the next track.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Breaking news: you are still here, still moving, still making noise. That is the headline!'}
+ ]},
+ {name:'THE LAST WORD',lines:[
+  {host:'moxie',name:'MOXIE',text:'A reminder from the booth: you do not need everybody to understand the vision before you start building it.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Let them catch up later! Keep your foot on the gas and your name on the work!'},
+  {host:'moxie',name:'MOXIE',text:'That is the last word. Until the next segment, let the music finish the conversation.'}
+ ]},
+ {name:'THE NO-SKIP TEST',lines:[
+  {host:'moxie',name:'MOXIE',text:'The No-Skip Test is simple. If the track catches you before the hook, it stays in rotation. If it takes a minute, give it a fair listen. We are not a skip-happy operation.'},
+  {host:'hype',name:'HYPE WOMAN',text:'No lazy listening! Give the beat a chance to introduce itself!'},
+  {host:'moxie',name:'MOXIE',text:'Your ears are the jury. The next track is the evidence.'}
  ]}
+
 ];
 
 function stationDrop(track){
@@ -172,8 +199,8 @@ function initDjControls(){
   $('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);
   $('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);
   $('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);
-  $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);saveDjPrefs()};
-  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);saveDjPrefs()};
+  $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
+  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
   $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);if(scratchOn)scheduleScratch();else if(scratchTimer)clearTimeout(scratchTimer);saveDjPrefs()};
   const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('Moxie checking the mic. You are listening to FlyPZ FM. Stay tuned, trouble is on the way.',false);$('moxieBtn').after(testM);
   const testH=document.createElement('button');testH.textContent='TEST HYPE';testH.onclick=()=>speakDrop('Everybody make some noise! This is FlyPZ FM! Turn it all the way up!',true);$('hypeBtn').after(testH);
@@ -191,7 +218,7 @@ function prev(){if(current<0){load(0);return}if(audio.currentTime>3){audio.curre
 function start(){if(current<0)load(0,true);else audio.play().then(()=>{setState(true);scheduleShowClock();if(moxieOn||hypeOn)speakShow([{host:'moxie',name:'MOXIE',text:'We are back on the air. FlyPZ dot F M. Welcome to the Flipside.'},{host:'hype',name:'HYPE WOMAN',text:'Turn it up! The show is yours!' }].filter(p=>p.host==='moxie'?moxieOn:hypeOn))}).catch(()=>setState(false))}
 function stop(){audio.pause();audio.currentTime=0;setState(false);update()}
 $('startBtn').onclick=()=>started?stop():start();$('toggleBtn').onclick=()=>audio.paused?start():(audio.pause(),update());$('miniPlay').onclick=()=>audio.paused?start():(audio.pause(),update());$('nextBtn').onclick=next;$('prevBtn').onclick=prev;$('shuffleBtn').onclick=()=>{shuffle=!shuffle;$('shuffleBtn').style.borderColor=shuffle?'var(--gold)':'var(--line)'};$('repeatBtn').onclick=()=>{repeat=!repeat;$('repeatBtn').style.borderColor=repeat?'var(--gold)':'var(--line)'};
-if(!localStorage.getItem('flypz_dj_prefs'))audio.volume=.8;$('volume').value=String(audio.volume);$('volume').oninput=e=>{audio.volume=Number(e.target.value);saveDjPrefs()};
+if(!localStorage.getItem('flypz_dj_prefs'))audio.volume=.8;$('volume').value=String(audio.volume);$('volume').oninput=e=>{const level=Number(e.target.value);if(showBusy){duckedVolume=level;audio.volume=Math.min(level,.10)}else audio.volume=level;saveDjPrefs()};
 $('search').oninput=e=>{query=e.target.value.toLowerCase().trim();render()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));render()});
 $('list').onclick=e=>{let p=e.target.closest('[data-play]'),f=e.target.closest('[data-fav]');if(p)load(Number(p.dataset.play),true);if(f){let id=f.dataset.fav,v=favs();saveFavs(v.includes(id)?v.filter(x=>x!==id):[...v,id]);render()}};
 $('progress').onclick=e=>{if(audio.duration){let r=e.currentTarget.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration}};
