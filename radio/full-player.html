@@ -198,7 +198,8 @@ function playBoardSound(kind){
     $('djLine').textContent='SOUNDBOARD · '+({airhorn:'AIRHORN DEPLOYED',rimshot:'BA-DUM-TSS',buzzer:'INCORRECT · TRY AGAIN',scratch:'RECORD SCRATCH',sting:'DRAMATIC PAUSE',victory:'VICTORY LAP'}[kind]||'SOUND EFFECT');
   }catch(e){$('djLine').textContent='SOUNDBOARD AUDIO UNAVAILABLE';}
 }
-function initSoundboard(){document.querySelectorAll('[data-sound]').forEach(b=>b.addEventListener('click',()=>playBoardSound(b.dataset.sound)))}\nfunction initProducerBooth(){$('runSegment').onclick=runNextSegment;$('stationId').onclick=runStationId;$('trackIntro').onclick=runTrackIntro}
+function initSoundboard(){document.querySelectorAll('[data-sound]').forEach(b=>b.addEventListener('click',()=>playBoardSound(b.dataset.sound)))}
+function initProducerBooth(){$('runSegment').onclick=runNextSegment;$('stationId').onclick=runStationId;$('trackIntro').onclick=runTrackIntro}
 function scratch(){
   if(!scratchOn)return;
   try{
