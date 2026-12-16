@@ -39,6 +39,22 @@ try {
   try { unlinkSync(tempFile); } catch {}
 }
 
+const addMusic = read("radio/add-track.html");
+const addMusicScript = addMusic.match(/<script>([\\s\\S]*?)<\\/script>/);
+if (!addMusicScript) fail("music helper script is missing");
+if (!addMusic.includes("radio/playlist.json") && !addMusic.includes("./playlist.json")) fail("music helper must read the canonical playlist");
+if (!addMusicScript[1].includes("track-(\\\\d+)")) fail("music helper track ID generation pattern is missing");
+if (!addMusicScript[1].includes("\\\\.r2\\\\.dev")) fail("music helper public R2 URL validation is missing");
+const addMusicTemp = join(tmpdir(), "flypz-radio-add-music-check-" + process.pid + ".mjs");
+try {
+  writeFileSync(addMusicTemp, addMusicScript[1], "utf8");
+  execFileSync(process.execPath, ["--check", addMusicTemp], { stdio: "pipe" });
+} catch (error) {
+  fail("music helper JavaScript syntax check failed: " + (error.stderr?.toString() || error.message));
+} finally {
+  try { unlinkSync(addMusicTemp); } catch {}
+}
+
 const index = read("radio/index.html");
 const mini = read("radio/stream-widget.html");
 const callIn = read("radio/call-in.html");
