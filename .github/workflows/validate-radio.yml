@@ -1,0 +1,31 @@
+name: FlyPZ.fm radio integrity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "radio/**"
+      - "scripts/validate-radio.mjs"
+      - ".github/workflows/validate-radio.yml"
+  pull_request:
+    paths:
+      - "radio/**"
+      - "scripts/validate-radio.mjs"
+      - ".github/workflows/validate-radio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-radio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate radio files and player syntax
+        run: node scripts/validate-radio.mjs
