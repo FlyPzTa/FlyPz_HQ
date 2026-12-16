@@ -45,7 +45,7 @@ const hypeLines=[
 ];
 function chooseVoice(female){
   const voices=window.speechSynthesis?.getVoices?.()||[];
-  const scored=voices.map(v=>({v,score:(female?/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa/i:/male|man|david|mark|guy|daniel|alex|tom|ryan|george/i).test(v.name+' '+v.voiceURI)?3:0}));
+  const pattern=female?/\\b(female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa)\\b/i:/\\b(male|man|david|mark|guy|daniel|alex|tom|ryan|george)\\b/i;const scored=voices.map(v=>({v,score:pattern.test(v.name+' '+v.voiceURI)?3:0}));
   return scored.sort((a,b)=>b.score-a.score)[0]?.v||null;
 }
 function speakDrop(line,female=false){
