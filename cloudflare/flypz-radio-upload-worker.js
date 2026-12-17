@@ -1,0 +1,96 @@
+const ALLOWED_ORIGINS = new Set(["https://flypzta.github.io"]);
+const MAX_BYTES = 100 * 1024 * 1024;
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
+function cors(request) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://flypzta.github.io";
+  return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
+}
+function safeName(name) {
+  const ext = (name.match(/\.[a-z0-9]{2,5}$/i) || [".mp3"])[0].toLowerCase();
+  const base = name.replace(/\.[^.]+$/, "").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "untitled";
+  return base + ext;
+}
+function encodeBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+async function appendToPlaylist(env, track) {
+  const api = "https://api.github.com/repos/FlyPzTa/FlyPz_HQ/contents/radio/playlist.json";
+  const headers = { "authorization": "Bearer " + env.GITHUB_TOKEN, "accept": "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "FlyPZ-FM-Radio-Uploader" };
+  const current = await fetch(api + "?ref=main", { headers });
+  if (!current.ok) throw new Error("Could not read the official playlist from GitHub (" + current.status + ").");
+  const file = await current.json();
+  const binary = atob(file.content.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+  const tracks = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(tracks)) throw new Error("The official playlist is not a valid track list.");
+  const numbers = tracks.map(t => Number(String(t.id || "").match(/^track-(\d+)$/)?.[1])).filter(Number.isFinite);
+  if (numbers.length !== tracks.length) throw new Error("Existing track IDs need review; no catalogue changes were made.");
+  const next = "track-" + String(Math.max(0, ...numbers) + 1).padStart(3, "0");
+  const entry = { id: next, title: track.title, artist: track.artist, duration: track.duration, url: track.url };
+  tracks.push(entry);
+  const update = await fetch(api, { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ message: "Add " + entry.title + " to FlyPZ.fm rotation", content: encodeBase64(JSON.stringify(tracks, null, 2) + "\n"), sha: file.sha, branch: "main" }) });
+  if (!update.ok) {
+    const detail = await update.text();
+    throw new Error("GitHub could not save the track (" + update.status + "). " + detail.slice(0, 220));
+  }
+  return entry;
+}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const headers = cors(request);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (request.method === "GET" && url.pathname.startsWith("/audio/")) {
+      const key = decodeURIComponent(url.pathname.slice(7));
+      if (!key || key.includes("..")) return new Response("Not found", { status: 404, headers });
+      const range = request.headers.get("Range");
+      let object;
+      let status = 200;
+      const responseHeaders = { ...headers, "cache-control": "public, max-age=31536000, immutable", "accept-ranges": "bytes" };
+      if (range && /^bytes=\d*-\d*$/.test(range)) {
+        const [startText, endText] = range.slice(6).split("-");
+        const start = startText ? Number(startText) : 0;
+        const end = endText ? Math.min(Number(endText), Number.MAX_SAFE_INTEGER) : undefined;
+        if (end !== undefined && end < start) return new Response("Invalid range", { status: 416, headers: responseHeaders });
+        object = await env.BUCKET.get(key, { range: { offset: start, ...(end !== undefined ? { length: end - start + 1 } : {}) } });
+        if (!object) return new Response("Not found", { status: 404, headers: responseHeaders });
+        const actualEnd = start + object.size - 1;
+        responseHeaders["content-range"] = "bytes " + start + "-" + actualEnd + "/" + (object.range?.length ? actualEnd + 1 : object.size);
+        responseHeaders["content-length"] = String(object.size);
+        status = 206;
+      } else {
+        object = await env.BUCKET.get(key);
+        if (!object) return new Response("Not found", { status: 404, headers: responseHeaders });
+        responseHeaders["content-length"] = String(object.size);
+      }
+      responseHeaders["content-type"] = object.httpMetadata?.contentType || "audio/mpeg";
+      return new Response(object.body, { status, headers: responseHeaders });
+    }
+    if (request.method !== "POST" || url.pathname !== "/api/upload") return json({ error: "FlyPZ.fm upload endpoint." }, 404, headers);
+    if (!env.UPLOAD_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.UPLOAD_TOKEN) return json({ error: "Upload access denied." }, 401, headers);
+    let form;
+    try { form = await request.formData(); } catch { return json({ error: "Upload form could not be read." }, 400, headers); }
+    const file = form.get("file");
+    const title = String(form.get("title") || "").trim();
+    const artist = String(form.get("artist") || "").trim();
+    const duration = Number(form.get("duration"));
+    if (!(file instanceof File) || !file.size || file.size > MAX_BYTES) return json({ error: "Choose an audio file up to 100 MB." }, 400, headers);
+    if (!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) return json({ error: "Supported formats: MP3, M4A, WAV, OGG, AAC and FLAC." }, 400, headers);
+    if (!title || title.length > 120 || !artist || artist.length > 120 || !Number.isInteger(duration) || duration < 1 || duration > 7200) return json({ error: "Check title, artist and duration." }, 400, headers);
+    const key = "tracks/" + crypto.randomUUID() + "-" + safeName(file.name);
+    const contentType = file.type && file.type.startsWith("audio/") ? file.type : "audio/mpeg";
+    await env.BUCKET.put(key, file.stream(), { httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { originalName: file.name } });
+    const audioUrl = new URL("/audio/" + key, request.url).toString();
+    try {
+      const entry = await appendToPlaylist(env, { title, artist, duration, url: audioUrl });
+      return json({ ok: true, track: entry, message: "Uploaded and added to the official FlyPZ.fm playlist." }, 201, headers);
+    } catch (error) {
+      await env.BUCKET.delete(key);
+      return json({ error: error.message || "Playlist save failed. The uploaded file was rolled back." }, 502, headers);
+    }
+  }
+};
