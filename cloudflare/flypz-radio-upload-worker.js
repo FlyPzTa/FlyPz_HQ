@@ -51,15 +51,16 @@ export default {
       let object;
       let status = 200;
       const responseHeaders = { ...headers, "cache-control": "public, max-age=31536000, immutable", "accept-ranges": "bytes" };
+      const meta = await env.BUCKET.head(key);
+      if (!meta) return new Response("Not found", { status: 404, headers: responseHeaders });
       if (range && /^bytes=\d*-\d*$/.test(range)) {
         const [startText, endText] = range.slice(6).split("-");
         const start = startText ? Number(startText) : 0;
-        const end = endText ? Math.min(Number(endText), Number.MAX_SAFE_INTEGER) : undefined;
-        if (end !== undefined && end < start) return new Response("Invalid range", { status: 416, headers: responseHeaders });
-        object = await env.BUCKET.get(key, { range: { offset: start, ...(end !== undefined ? { length: end - start + 1 } : {}) } });
+        const end = endText ? Math.min(Number(endText), meta.size - 1) : meta.size - 1;
+        if (start >= meta.size || end < start) return new Response("Invalid range", { status: 416, headers: { ...responseHeaders, "content-range": "bytes */" + meta.size } });
+        object = await env.BUCKET.get(key, { range: { offset: start, length: end - start + 1 } });
         if (!object) return new Response("Not found", { status: 404, headers: responseHeaders });
-        const actualEnd = start + object.size - 1;
-        responseHeaders["content-range"] = "bytes " + start + "-" + actualEnd + "/" + (object.range?.length ? actualEnd + 1 : object.size);
+        responseHeaders["content-range"] = "bytes " + start + "-" + end + "/" + meta.size;
         responseHeaders["content-length"] = String(object.size);
         status = 206;
       } else {
