@@ -20,7 +20,7 @@ for (const [index, track] of tracks.entries()) {
   let mediaUrl; try { mediaUrl = new URL(track.url); } catch { fail("track " + (index + 1) + " has an invalid media URL"); }
   const base44Media = mediaUrl.hostname === "media.base44.com" && mediaUrl.pathname.startsWith("/files/public/6b116ce826f34796764ed020/");
   const cloudflareR2 = mediaUrl.protocol === "https:" && /^[a-z0-9-]+\.r2\.dev$/i.test(mediaUrl.hostname);
-  if (mediaUrl.protocol !== "https:" || (!base44Media && !cloudflareR2)) fail("track " + (index + 1) + " has an unexpected media URL");
+  if (mediaUrl.protocol !== "https:" || (!base44Media && !cloudflareR2 && !flypzWorkerAudio)) fail("track " + (index + 1) + " has an unexpected media URL");
 }
 
 const player = read("radio/full-player.html");
