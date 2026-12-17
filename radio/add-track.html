@@ -90,8 +90,8 @@ $('upload').onclick=async()=>{
   const data=await response.json().catch(()=>({error:'Uploader returned an unreadable response.'}));
   if(!response.ok||!data.ok)throw new Error(data.error||'Upload failed.');
   $('status').innerHTML='<span class="success">✓ '+data.track.id+' ADDED TO FLYPZ.FM</span>';
-  $('result').textContent=data.track.title+' — '+data.track.artist+' · '+data.track.duration+' sec. The audio is stored and the official playlist has been updated. The radio publish workflow is now running.';
-  stagedFile=null;input.value='';if(metadataUrl)URL.revokeObjectURL(metadataUrl);metadataUrl=null;$('filemeta').textContent='Track added. Drop another file whenever you are ready.';$('title').value='';$('duration').value='';$('token').value='';
+  $('result').textContent=data.track.title+' — '+data.track.artist+' · '+data.track.duration+' sec. The audio is stored and the official playlist has been updated. The radio publish workflow is now running.'+(data.warning?' WARNING: '+data.warning:'')';
+  stagedFile=null;input.value='';if(metadataUrl)URL.revokeObjectURL(metadataUrl);metadataUrl=null;$('filemeta').textContent='Track added. Drop another file whenever you are ready.';$('title').value='';$('duration').value='';
  }catch(error){$('status').textContent=error.message||'Upload failed. Your existing music library was not changed.'}
  finally{busy=false;refreshButton()}
 };
