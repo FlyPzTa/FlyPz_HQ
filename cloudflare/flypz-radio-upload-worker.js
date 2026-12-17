@@ -21,7 +21,7 @@ async function appendToPlaylist(env, track) {
   const api = "https://api.github.com/repos/FlyPzTa/FlyPz_HQ/contents/radio/playlist.json";
   const headers = { "authorization": "Bearer " + env.GITHUB_TOKEN, "accept": "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "FlyPZ-FM-Radio-Uploader" };
   const current = await fetch(api + "?ref=main", { headers });
-  if (!current.ok) throw new Error("Could not read the official playlist from GitHub (" + current.status + ").");
+  if (!current.ok) throw new Error("Could not read the official main playlist from GitHub (" + current.status + ").");
   const file = await current.json();
   const binary = atob(file.content.replace(/\s/g, ""));
   const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
@@ -32,12 +32,24 @@ async function appendToPlaylist(env, track) {
   const next = "track-" + String(Math.max(0, ...numbers) + 1).padStart(3, "0");
   const entry = { id: next, title: track.title, artist: track.artist, duration: track.duration, url: track.url };
   tracks.push(entry);
-  const update = await fetch(api, { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ message: "Add " + entry.title + " to FlyPZ.fm rotation", content: encodeBase64(JSON.stringify(tracks, null, 2) + "\n"), sha: file.sha, branch: "main" }) });
+  const content = encodeBase64(JSON.stringify(tracks, null, 2) + "\n");
+  const update = await fetch(api, { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ message: "Add " + entry.title + " to FlyPZ.fm rotation", content, sha: file.sha, branch: "main" }) });
   if (!update.ok) {
     const detail = await update.text();
-    throw new Error("GitHub could not save the track (" + update.status + "). " + detail.slice(0, 220));
+    throw new Error("GitHub could not save the main playlist (" + update.status + "). " + detail.slice(0, 220));
   }
-  return entry;
+  // The Pages branch is a published mirror. Keep it synced from main after the canonical commit.
+  let pagesSyncWarning = "";
+  try {
+    const published = await fetch(api + "?ref=flypzmusic-radio-player", { headers });
+    if (!published.ok) throw new Error("Could not read the Pages playlist (" + published.status + ").");
+    const publishedFile = await published.json();
+    const publishUpdate = await fetch(api, { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ message: "Sync " + entry.id + " into FlyPZ.fm Pages playlist", content, sha: publishedFile.sha, branch: "flypzmusic-radio-player" }) });
+    if (!publishUpdate.ok) throw new Error("Pages branch update failed (" + publishUpdate.status + ").");
+  } catch (error) {
+    pagesSyncWarning = "The canonical main playlist is saved, but Pages branch sync needs attention: " + error.message;
+  }
+  return { entry, pagesSyncWarning };
 }
 export default {
   async fetch(request, env) {
@@ -87,8 +99,8 @@ export default {
     await env.BUCKET.put(key, file.stream(), { httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { originalName: file.name } });
     const audioUrl = new URL("/audio/" + key, request.url).toString();
     try {
-      const entry = await appendToPlaylist(env, { title, artist, duration, url: audioUrl });
-      return json({ ok: true, track: entry, message: "Uploaded and added to the official FlyPZ.fm playlist." }, 201, headers);
+      const saved = await appendToPlaylist(env, { title, artist, duration, url: audioUrl });
+      return json({ ok: true, track: saved.entry, warning: saved.pagesSyncWarning, message: "Uploaded and added to the official FlyPZ.fm playlist." }, 201, headers);
     } catch (error) {
       await env.BUCKET.delete(key);
       return json({ error: error.message || "Playlist save failed. The uploaded file was rolled back." }, 502, headers);
