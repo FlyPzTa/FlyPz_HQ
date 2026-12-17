@@ -15,12 +15,12 @@ This Worker keeps the R2 bucket private while serving audio through the Worker a
 5. Deploy the Worker again. Its URL should look like `https://flypz-radio-upload.<your-account>.workers.dev`.
 6. Open the FlyPZ.fm Add Music page, paste that Worker URL and the upload password, then save the Worker connection on that device.
 
-After setup, drag an audio file onto the page, edit its title / artist / duration, and press **UPLOAD + ADD TO RADIO**. The Worker stores the audio in the private R2 bucket, commits the new entry to `radio/playlist.json` on `main`, and rolls back the uploaded object if the playlist update fails. The existing catalogue is preserved. The normal GitHub Actions workflow then validates and publishes the updated radio.
+After setup, drag an audio file onto the page, edit its title / artist / duration, and press **UPLOAD + ADD TO RADIO**. The Worker stores the audio in the private R2 bucket, commits the new entry to `radio/playlist.json` on `main`, then syncs that same catalogue entry to the Pages publishing branch. It rolls back the uploaded object if the canonical main playlist update fails. The existing catalogue is preserved. The normal GitHub Actions workflow then validates and publishes the updated radio.
 
 ## Security
 
 - R2 remains private; public playback is streamed through the Worker GET route.
-- Only the Worker holds the GitHub token. The browser receives only the upload password.
+- Only the Worker holds the GitHub token. The browser receives only the upload password. The password remains in the open page while you add multiple songs, but is not saved in browser storage.
 - Keep the upload password private. Anyone who has it can add tracks to the station.
 - Upload only audio you own or are licensed to broadcast.
 - Maximum upload size is 100 MB per file.
