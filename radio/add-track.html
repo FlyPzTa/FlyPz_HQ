@@ -73,7 +73,24 @@ function stage(file){
  $('status').textContent='Song staged. Edit any details, then upload.';
  refreshButton();
 }
-function refreshButton(){const w=$('workerUrl').value.trim();$('upload').disabled=busy||!stagedFile||!$('title').value.trim()||!$('artist').value.trim()||!Number.isInteger(Number($('duration').value))||Number($('duration').value)<1||!w||!$('token').value.trim()}
+function missingRequirements(){
+ const missing=[];
+ if(!stagedFile)missing.push('choose or drop an audio file');
+ if(!$('title').value.trim())missing.push('enter a track title');
+ if(!$('artist').value.trim())missing.push('enter an artist or project');
+ const duration=Number($('duration').value);
+ if(!Number.isInteger(duration)||duration<1)missing.push('enter a valid duration in seconds');
+ let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{}
+ if(!endpoint||endpoint.protocol!=='https:')missing.push('enter a valid HTTPS Cloudflare Worker URL');
+ if(!$('token').value.trim())missing.push('enter the private upload password');
+ return missing;
+}
+function refreshButton(){
+ $('upload').disabled=busy;
+ const missing=missingRequirements();
+ if(!busy&&missing.length)$('status').textContent='Still needed: '+missing.join(' · ')+'.';
+ else if(!busy&&stagedFile)$('status').textContent='Ready. Your song details are complete — click upload.';
+}
 input.addEventListener('change',()=>stage(input.files?.[0]));
 ['dragenter','dragover'].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.add('drag')}));
 ['dragleave','drop'].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.remove('drag')}));
@@ -81,9 +98,10 @@ zone.addEventListener('drop',e=>stage(e.dataTransfer?.files?.[0]));
 ['title','artist','duration','workerUrl','token'].forEach(id=>$(id).addEventListener('input',refreshButton));
 $('saveConnection').onclick=()=>{let u;try{u=new URL($('workerUrl').value.trim())}catch{}if(!u||u.protocol!=='https:'){$('connectionStatus').textContent='Enter a valid HTTPS Worker URL.';return}localStorage.setItem('flypz_radio_worker_url',u.origin);$('workerUrl').value=u.origin;$('connectionStatus').textContent='Worker address saved on this device. Upload password is not stored.';refreshButton()};
 $('upload').onclick=async()=>{
- if(busy||!stagedFile)return;
- let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{$('status').textContent='Set the Cloudflare Worker URL first.';return}
- if(endpoint.protocol!=='https:'){$('status').textContent='The uploader must use HTTPS.';return}
+ if(busy)return;
+ const missing=missingRequirements();
+ if(missing.length){$('status').textContent='Cannot upload yet. Please: '+missing.join(' · ')+'.';return}
+ let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{$('status').textContent='Enter a valid HTTPS Cloudflare Worker URL.';return}
  busy=true;refreshButton();$('status').textContent='Uploading audio and adding it to the official station library…';$('result').textContent='';
  const form=new FormData();form.append('file',stagedFile,stagedFile.name);form.append('title',$('title').value.trim());form.append('artist',$('artist').value.trim());form.append('duration',$('duration').value);
  try{
