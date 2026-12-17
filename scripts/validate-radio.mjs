@@ -44,7 +44,7 @@ const addScript = addMusic.slice(addStart + 8, addEnd);
 if (!addMusic.includes("UPLOAD + ADD TO RADIO") || !addScript.includes("api/upload") || !addScript.includes("flypz_radio_worker_url")) fail("music helper direct upload workflow is missing");
 checkScript(addScript, "add-music");
 const worker = read("cloudflare/flypz-radio-upload-worker.js");
-if (!worker.includes('url.pathname === "/api/upload"') || !worker.includes('env.BUCKET.put') || !worker.includes("appendToPlaylist")) fail("secure R2 upload Worker is incomplete");
+if (!worker.includes('url.pathname !== "/api/upload"') || !worker.includes('env.BUCKET.put') || !worker.includes("appendToPlaylist")) fail("secure R2 upload Worker is incomplete");
 checkScript(worker, "upload-worker");
 const index = read("radio/index.html");
 const mini = read("radio/stream-widget.html");
