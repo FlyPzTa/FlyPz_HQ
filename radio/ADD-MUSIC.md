@@ -1,45 +1,32 @@
 # Add music to FlyPZ.fm
 
-The live radio reads its entire catalogue from `radio/playlist.json`. Do not add a second hardcoded playlist to `full-player.html`.
+## The new drop-and-add workflow
 
-## Recommended no-Base44-credit route: Cloudflare R2
+The official uploader is [Add Music](https://flypzta.github.io/FlyPz_HQ/radio/add-track.html).
 
-The existing `flypz-radio` R2 bucket is the intended long-term home for new music. It was previously configured as private, so new tracks cannot stream publicly from it until public delivery is deliberately enabled.
+Once the one-time Cloudflare connection is configured:
 
-1. Open Cloudflare Dashboard → R2 → `flypz-radio` → Objects.
-2. Upload an MP3 (MP3 is the safest compatibility choice).
-3. To get a public streaming URL, open Settings → Public Development URL → Enable, then confirm the public-access warning. This exposes objects in this bucket to anyone with their URL. Only put music here that is intended for public streaming.
-4. Copy the object's public URL and test it in a new browser tab. It should play or download without signing in.
-5. Add one track object to `radio/playlist.json` using the format below, then commit the change to the repository's `main` branch.
-6. Wait for the radio integrity workflow to pass and the Pages publishing branch to finish deploying. Refresh FlyPZ.fm; the new track should appear.
+1. Drop an audio file onto the page (MP3 recommended; up to 100 MB).
+2. The filename becomes the suggested title, and the audio duration is detected.
+3. Edit the title, artist, or duration however you want.
+4. Press **UPLOAD + ADD TO RADIO**.
 
-**Production note:** Cloudflare says the managed `r2.dev` URL is rate-limited and intended for development/testing. For a public radio service, connect a custom domain to R2 (for example, an audio subdomain you control) before relying on it for production traffic. See the official [R2 public bucket guide](https://developers.cloudflare.com/r2/buckets/public-buckets/).
+That is it. The secure Worker stores the audio in the private `flypz-radio` R2 bucket and adds a new entry to the one official `radio/playlist.json` catalogue on `main`. Existing songs are preserved. The GitHub validation and Pages publishing workflows then run automatically.
 
-## Track entry format
+## One-time setup
 
-Append each generated object to the JSON array. Keep every existing track. The guided [`add-track.html`](./add-track.html) helper reads the current catalogue and assigns the next stable ID automatically (currently `track-064`). It advances the ID when you build another different entry in the same session, and prevents an accidental duplicate build of the exact same entry.
+Follow [the Cloudflare uploader setup guide](../cloudflare/FLYPZ-RADIO-UPLOADER-SETUP.md). This is required once because a public radio page must never contain Cloudflare storage credentials or a GitHub write token.
 
-```json
-{
-  "id": "track-064",
-  "title": "Your Track Title",
-  "artist": "Your Artist Name",
-  "duration": 183,
-  "url": "https://YOUR-PUBLIC-AUDIO-URL/your-track.mp3"
-}
-```
+The Worker uses:
+- A private R2 bucket binding named `BUCKET` pointing to `flypz-radio`.
+- A Cloudflare Worker secret named `UPLOAD_TOKEN` (the password entered into the uploader).
+- A Cloudflare Worker secret named `GITHUB_TOKEN` with Contents read/write permission only for `FlyPzTa/FlyPz_HQ`.
 
-- `id`: unique, permanent ID. Never reuse an existing ID.
-- `title`: the title displayed in the player.
-- `artist`: artist or project name.
-- `duration`: track length in whole seconds (not minutes).
-- `url`: direct HTTPS URL to the public audio file, not a webpage or a private/signed URL that expires.
+R2 remains private. The Worker serves the audio through its own HTTPS `/audio/tracks/...` route, so the bucket does not need its public development URL enabled.
 
-## Safe checklist
+## Safety
 
-- Keep the original catalogue backed up in Git history; do not replace the whole file with only the new song.
-- Test the URL in a private/incognito window before adding it.
-- Use music you own or have permission to broadcast.
-- Do not upload private recordings, unreleased collaborations, or sensitive audio to a public bucket.
-- The player currently accepts the existing Base44 public-media URLs and Cloudflare's public `.r2.dev` object URLs. A custom R2 domain will be added to the allowlist when that domain is actually configured.
-- If a track fails, remove only that new entry or correct its URL; the other tracks remain untouched.
+- Only upload music you own or have permission to stream.
+- The uploader rejects files over 100 MB.
+- If GitHub cannot save the playlist update, the Worker deletes the just-uploaded R2 object and reports the error.
+- The player catalogue remains `radio/playlist.json`. Do not create a second playlist or manually duplicate tracks.
