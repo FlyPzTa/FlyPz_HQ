@@ -4,67 +4,96 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090b"><title>Add Music · FlyPZ.fm</title>
 <style>
-:root{color-scheme:dark;--bg:#08090b;--panel:#13171d;--line:#303640;--text:#f4f5f6;--muted:#a1a9b4;--red:#e32636;--gold:#d7ad55}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#45111b,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{max-width:760px;margin:auto;padding:28px 16px 60px}.panel{background:linear-gradient(145deg,#191e25,#101318);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:800}.title{font-size:clamp(32px,7vw,52px);line-height:1;margin:12px 0}.muted{color:var(--muted)}label{display:block;font-size:12px;font-weight:700;margin:14px 0 6px;color:#d8dce2}input{width:100%;background:#090c10;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}button,.link{display:inline-block;border:1px solid var(--line);border-radius:11px;padding:11px 15px;color:var(--text);background:#202630;text-decoration:none;font:inherit;font-weight:750;cursor:pointer;margin:6px 6px 0 0}.primary{background:var(--red);border-color:#f05b68}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#090c10;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:90px;font:13px/1.5 ui-monospace,monospace}.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#211c12;color:#e9dfc8;border-radius:0 9px 9px 0}.steps li{margin:9px 0}.status{min-height:24px;color:#9fe0bc;font-size:13px}.dropzone{display:grid;place-items:center;min-height:132px;padding:18px;border:2px dashed #8b3b49;border-radius:15px;background:#190f14;color:#ffd5dc;text-align:center;font-weight:850;letter-spacing:.05em;cursor:pointer}.dropzone.drag{background:#35141d;border-color:#f05b68}.filemeta{color:#c6ccd4;font-size:12px;margin-top:6px}
+:root{color-scheme:dark;--bg:#08090b;--panel:#13171d;--line:#303640;--text:#f4f5f6;--muted:#a1a9b4;--red:#e32636;--gold:#d7ad55;--green:#9fe0bc}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#45111b,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{max-width:760px;margin:auto;padding:28px 16px 60px}.panel{background:linear-gradient(145deg,#191e25,#101318);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:800}.title{font-size:clamp(32px,7vw,52px);line-height:1;margin:12px 0}.muted{color:var(--muted)}label{display:block;font-size:12px;font-weight:750;margin:14px 0 6px;color:#d8dce2}input{width:100%;background:#090c10;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}button,.link{display:inline-block;border:1px solid var(--line);border-radius:11px;padding:11px 15px;color:var(--text);background:#202630;text-decoration:none;font:inherit;font-weight:750;cursor:pointer;margin:6px 6px 0 0}.primary{background:var(--red);border-color:#f05b68}.primary:disabled{opacity:.45;cursor:not-allowed}.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#211c12;color:#e9dfc8;border-radius:0 9px 9px 0;margin-top:14px}.status{min-height:24px;color:var(--green);font-size:13px;margin-top:10px}.dropzone{display:grid;place-items:center;min-height:160px;padding:22px;border:2px dashed #8b3b49;border-radius:15px;background:#190f14;color:#ffd5dc;text-align:center;font-weight:850;letter-spacing:.05em;cursor:pointer}.dropzone.drag{background:#35141d;border-color:#f05b68}.filemeta{color:#c6ccd4;font-size:13px;margin-top:10px;overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.wide{grid-column:1/-1}details{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}summary{cursor:pointer;color:#f2d38f;font-weight:750}ol li{margin:8px 0}.success{color:var(--green);font-weight:800}.small{font-size:12px;color:var(--muted)}@media(max-width:560px){.fields{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:17px}}
 </style></head>
 <body><main class="wrap">
 <div class="eyebrow">THE FLIPSIDE · MUSIC VAULT</div>
-<h1 class="title">ADD A NEW<br>TRACK.</h1>
-<p class="muted">A simple helper for the one official FlyPZ.fm music catalogue. No Base44 Integration Credits and no secret keys required.</p>
+<h1 class="title">DROP IT.<br>IT'S ON AIR.</h1>
+<p class="muted">Add music to the one official FlyPZ.fm rotation. Drop a file, fix any details you want, and upload. No Base44 Integration Credits.</p>
 <section class="panel">
-<div class="eyebrow">STEP 1 · DROP YOUR AUDIO FILE</div>
-<label class="dropzone" id="dropzone" for="audioFile">＋ DROP AN MP3 / M4A / WAV HERE OR TAP TO CHOOSE<input id="audioFile" type="file" accept="audio/*" hidden></label>
-<div class="status" id="fileStatus" aria-live="polite">Your file name and duration will be detected automatically. You can edit every detail before adding it.</div>
-<p>After staging, upload the audio file to the <b>flypz-radio</b> Cloudflare R2 bucket and paste its public HTTPS URL below. The current static site cannot securely upload to R2 by itself yet.</p>
-<div class="notice">Only make audio public if you own it or have permission to stream it. The existing library stays untouched until you publish the new catalogue.</div>
-<a class="link" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">OPEN CLOUDFLARE DASHBOARD ↗</a>
+<div class="eyebrow">01 · DROP YOUR AUDIO</div>
+<label class="dropzone" id="dropzone" for="audioFile">＋ DROP AN AUDIO FILE HERE<br>OR TAP TO CHOOSE<input id="audioFile" type="file" accept=".mp3,.m4a,.wav,.ogg,.aac,.flac,audio/*" hidden></label>
+<div class="filemeta" id="filemeta">MP3 recommended · MP3, M4A, WAV, OGG, AAC and FLAC · 100 MB max</div>
 </section>
 <section class="panel">
-<div class="eyebrow">STEP 2 · CHECK / EDIT DETAILS</div>
-<label for="title">Track title</label><input id="title" maxlength="120" placeholder="e.g. Night Shift">
-<label for="artist">Artist / project</label><input id="artist" maxlength="120" placeholder="e.g. FlyPzTa">
-<label for="duration">Duration in seconds</label><input id="duration" type="number" min="1" max="7200" placeholder="e.g. 183">
-<label for="url">Direct public HTTPS audio URL</label><input id="url" type="url" placeholder="https://...">
-<button class="primary" id="build">BUILD TRACK ENTRY</button>
-<div class="status" id="status" aria-live="polite"></div>
-<div class="result" id="result">Your new track entry will appear here.</div>
-<button id="copy" disabled>COPY TRACK ENTRY</button>
-<a class="link" id="edit" href="https://github.com/FlyPzTa/FlyPz_HQ/edit/main/radio/playlist.json" target="_blank" rel="noopener">OPEN OFFICIAL PLAYLIST EDITOR ↗</a>
+<div class="eyebrow">02 · MAKE IT YOURS</div>
+<div class="fields">
+<div class="wide"><label for="title">Track title</label><input id="title" maxlength="120" placeholder="Auto-filled from filename"></div>
+<div><label for="artist">Artist / project</label><input id="artist" maxlength="120" value="FlyPzTa"></div>
+<div><label for="duration">Duration (seconds)</label><input id="duration" type="number" min="1" max="7200" placeholder="Detected from audio"></div>
+</div>
+<div class="notice">The filename is only a starting point. Edit the title, artist or duration before uploading. The original audio file is uploaded as-is.</div>
+<button class="primary" id="upload" disabled>UPLOAD + ADD TO RADIO</button>
+<div class="status" id="status" aria-live="polite">Choose a song to begin.</div>
+<div id="result" class="small"></div>
 </section>
 <section class="panel">
-<div class="eyebrow">STEP 3 · PUBLISH SAFELY</div>
-<ol class="steps">
-<li>Drop the file above, edit its title / artist / duration, and upload that same audio file to R2. Then paste its public URL and build the entry.</li>
-<li>Open the official playlist editor. Add a comma after the previous final track object, then paste the new object before the closing square bracket.</li>
-<li>Keep every existing entry. Never replace the catalogue with only the new song.</li>
-<li>Commit the change to <b>main</b>. The automatic integrity check validates the track and the Pages branch publishes the updated radio.</li>
-<li>Refresh FlyPZ.fm and search for the new title.</li>
+<div class="eyebrow">ONE-TIME CONNECTION</div>
+<p class="muted">Connect the private FlyPZ.fm uploader once on this device. The upload password is not saved in this browser.</p>
+<details open id="connection">
+<summary>Uploader connection settings</summary>
+<label for="workerUrl">Cloudflare Worker URL</label><input id="workerUrl" type="url" placeholder="https://flypz-radio-upload.YOUR-SUBDOMAIN.workers.dev">
+<label for="token">Private upload password</label><input id="token" type="password" autocomplete="off" placeholder="Enter the UPLOAD_TOKEN you set in Cloudflare">
+<button id="saveConnection">SAVE WORKER ADDRESS</button>
+<span class="small" id="connectionStatus"></span>
+</details>
+</section>
+<section class="panel">
+<div class="eyebrow">WHAT HAPPENS WHEN YOU UPLOAD</div>
+<ol>
+<li>Your audio is stored in the private <b>flypz-radio</b> Cloudflare R2 bucket.</li>
+<li>The new track is added to the official <b>radio/playlist.json</b> catalogue on GitHub. Every existing track stays in place.</li>
+<li>The radio's automatic checks and publishing workflow take over. Refresh the player once deployment finishes.</li>
 </ol>
-<p class="muted">The helper reads the current playlist to calculate the next unique track ID. If it cannot load the catalogue, it will not invent an ID. File dropping stages metadata locally; it does not transmit or publish the audio file.</p>
+<p class="small">Uploads are limited to 100 MB each. Only upload music you own or have permission to broadcast.</p>
 <a class="link" href="./">BACK TO FLYPZ.FM ↗</a>
+<a class="link" href="https://github.com/FlyPzTa/FlyPz_HQ/blob/main/radio/playlist.json" target="_blank" rel="noopener">VIEW OFFICIAL LIBRARY ↗</a>
 </section>
 </main>
 <script>
-const $=id=>document.getElementById(id);let nextId=null,entry='',stagedFile=null,previewUrl=null,lastBuiltKey='';
-const fileInput=$('audioFile'),dropzone=$('dropzone');
-function stageFile(file){
+const $=id=>document.getElementById(id);
+let stagedFile=null,metadataUrl=null,busy=false;
+const input=$('audioFile'),zone=$('dropzone');
+$('workerUrl').value=localStorage.getItem('flypz_radio_worker_url')||'';
+function stage(file){
  if(!file)return;
- if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)){ $('fileStatus').textContent='Choose an audio file (MP3 recommended).';return; }
+ if(!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)){ $('status').textContent='That file type is not supported. Choose an audio file.';return; }
+ if(file.size>100*1024*1024){$('status').textContent='That file is over the 100 MB upload limit.';return;}
  stagedFile=file;
  const clean=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
- if(!$('title').value.trim())$('title').value=clean;
+ $('title').value=clean;
  if(!$('artist').value.trim())$('artist').value='FlyPzTa';
- if(previewUrl)URL.revokeObjectURL(previewUrl);
- previewUrl=URL.createObjectURL(file);
- const probe=new Audio();probe.preload='metadata';probe.src=previewUrl;
- probe.onloadedmetadata=()=>{if(Number.isFinite(probe.duration)&&probe.duration>0){$('duration').value=String(Math.round(probe.duration));$('fileStatus').textContent='Staged: '+file.name+' · '+(file.size/1048576).toFixed(2)+' MB · '+Math.round(probe.duration)+' seconds. Edit the details whenever you like.'}};
- probe.onerror=()=>{$('fileStatus').textContent='Staged: '+file.name+' · '+(file.size/1048576).toFixed(2)+' MB. Enter the duration if it could not be read.'};
- $('url').placeholder='Paste the hosted file URL after uploading this file to R2';
+ if(metadataUrl)URL.revokeObjectURL(metadataUrl);
+ metadataUrl=URL.createObjectURL(file);
+ const probe=new Audio();probe.preload='metadata';probe.src=metadataUrl;
+ $('filemeta').textContent=file.name+' · '+(file.size/1048576).toFixed(2)+' MB · reading duration…';
+ probe.onloadedmetadata=()=>{if(Number.isFinite(probe.duration)&&probe.duration>0){$('duration').value=String(Math.round(probe.duration));$('filemeta').textContent='READY · '+file.name+' · '+(file.size/1048576).toFixed(2)+' MB · '+Math.round(probe.duration)+' sec'}refreshButton()};
+ probe.onerror=()=>{$('filemeta').textContent='READY · '+file.name+' · '+(file.size/1048576).toFixed(2)+' MB · enter duration manually';refreshButton()};
+ $('status').textContent='Song staged. Edit any details, then upload.';
+ refreshButton();
 }
-fileInput.addEventListener('change',()=>stageFile(fileInput.files?.[0]));
-['dragenter','dragover'].forEach(name=>dropzone.addEventListener(name,e=>{e.preventDefault();dropzone.classList.add('drag')}));
-['dragleave','drop'].forEach(name=>dropzone.addEventListener(name,e=>{e.preventDefault();dropzone.classList.remove('drag')}));
-dropzone.addEventListener('drop',e=>stageFile(e.dataTransfer?.files?.[0]));
-fetch('./playlist.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('playlist unavailable');return r.json()}).then(tracks=>{if(!Array.isArray(tracks)||!tracks.length)throw Error('invalid playlist');const nums=tracks.map(t=>Number(String(t.id||'').match(/^track-(\d+)$/)?.[1])).filter(Number.isFinite);if(nums.length!==tracks.length)throw Error('track IDs need review');nextId='track-'+String(Math.max(...nums)+1).padStart(3,'0');$('status').textContent='Catalogue ready · '+tracks.length+' tracks · next ID '+nextId}).catch(()=>{$('status').textContent='Could not read the live catalogue. Refresh this page before building an entry.'});
-$('build').onclick=()=>{const title=$('title').value.trim(),artist=$('artist').value.trim(),duration=Number($('duration').value),url=$('url').value.trim();let parsed;try{parsed=new URL(url)}catch{}if(!nextId){$('status').textContent='Catalogue not ready. Refresh and try again.';return}if(!title||!artist||!Number.isInteger(duration)||duration<1||duration>7200||!parsed||parsed.protocol!=='https:'||!((parsed.hostname==='media.base44.com'&&parsed.pathname.startsWith('/files/public/6b116ce826f34796764ed020/'))||/^[a-z0-9-]+\.r2\.dev$/i.test(parsed.hostname))){$('status').textContent='Check the title, artist, whole-number duration and approved public HTTPS audio URL.';return}const key=JSON.stringify([title,artist,duration,url]);if(key===lastBuiltKey){$('status').textContent='This exact track entry was already built. Change a detail before building another.';return}const assignedId=nextId;entry=JSON.stringify({id:assignedId,title,artist,duration,url},null,2);lastBuiltKey=key;const n=Number(assignedId.slice(6))+1;nextId='track-'+String(n).padStart(3,'0');$('result').textContent=entry;$('copy').disabled=false;$('status').textContent='Entry '+assignedId+' ready · next available ID '+nextId+'. Existing tracks are untouched.'};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(entry);$('status').textContent='Track entry copied.'}catch{$('status').textContent='Clipboard unavailable. Select and copy the entry above.'}};
+function refreshButton(){const w=$('workerUrl').value.trim();$('upload').disabled=busy||!stagedFile||!$('title').value.trim()||!$('artist').value.trim()||!Number.isInteger(Number($('duration').value))||Number($('duration').value)<1||!w||!$('token').value.trim()}
+input.addEventListener('change',()=>stage(input.files?.[0]));
+['dragenter','dragover'].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.add('drag')}));
+['dragleave','drop'].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.remove('drag')}));
+zone.addEventListener('drop',e=>stage(e.dataTransfer?.files?.[0]));
+['title','artist','duration','workerUrl','token'].forEach(id=>$(id).addEventListener('input',refreshButton));
+$('saveConnection').onclick=()=>{let u;try{u=new URL($('workerUrl').value.trim())}catch{}if(!u||u.protocol!=='https:'){$('connectionStatus').textContent='Enter a valid HTTPS Worker URL.';return}localStorage.setItem('flypz_radio_worker_url',u.origin);$('workerUrl').value=u.origin;$('connectionStatus').textContent='Worker address saved on this device. Upload password is not stored.';refreshButton()};
+$('upload').onclick=async()=>{
+ if(busy||!stagedFile)return;
+ let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{$('status').textContent='Set the Cloudflare Worker URL first.';return}
+ if(endpoint.protocol!=='https:'){$('status').textContent='The uploader must use HTTPS.';return}
+ busy=true;refreshButton();$('status').textContent='Uploading audio and adding it to the official station library…';$('result').textContent='';
+ const form=new FormData();form.append('file',stagedFile,stagedFile.name);form.append('title',$('title').value.trim());form.append('artist',$('artist').value.trim());form.append('duration',$('duration').value);
+ try{
+  const response=await fetch(new URL('/api/upload',endpoint.origin),{method:'POST',headers:{Authorization:'Bearer '+$('token').value},body:form});
+  const data=await response.json().catch(()=>({error:'Uploader returned an unreadable response.'}));
+  if(!response.ok||!data.ok)throw new Error(data.error||'Upload failed.');
+  $('status').innerHTML='<span class="success">✓ '+data.track.id+' ADDED TO FLYPZ.FM</span>';
+  $('result').textContent=data.track.title+' — '+data.track.artist+' · '+data.track.duration+' sec. The audio is stored and the official playlist has been updated. The radio publish workflow is now running.';
+  stagedFile=null;input.value='';if(metadataUrl)URL.revokeObjectURL(metadataUrl);metadataUrl=null;$('filemeta').textContent='Track added. Drop another file whenever you are ready.';$('title').value='';$('duration').value='';$('token').value='';
+ }catch(error){$('status').textContent=error.message||'Upload failed. Your existing music library was not changed.'}
+ finally{busy=false;refreshButton()}
+};
+refreshButton();
 </script></body></html>
