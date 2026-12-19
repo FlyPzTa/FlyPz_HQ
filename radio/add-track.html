@@ -55,7 +55,7 @@
 const $=id=>document.getElementById(id);
 let stagedFile=null,metadataUrl=null,busy=false;
 const input=$('audioFile'),zone=$('dropzone');
-$('workerUrl').value=localStorage.getItem('flypz_radio_worker_url')||'';
+$('workerUrl').value=localStorage.getItem('flypz_radio_worker_url')||'https://flypz-radio-upload.dylan-hanigan1993.workers.dev';
 function stage(file){
  if(!file)return;
  if(!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)){ $('status').textContent='That file type is not supported. Choose an audio file.';return; }
