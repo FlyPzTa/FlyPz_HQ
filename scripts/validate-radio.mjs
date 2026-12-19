@@ -28,12 +28,13 @@ for (const [index, track] of tracks.entries()) {
   let mediaUrl; try { mediaUrl = new URL(track.url); } catch { fail("track " + (index + 1) + " has an invalid media URL"); }
   if (mediaUrls.has(track.url)) fail("duplicate media URL: " + track.url);
   mediaUrls.add(track.url);
-  const base44Media = mediaUrl.hostname === "media.base44.com" && mediaUrl.pathname.startsWith("/files/public/6b116ce826f34796764ed020/");
-  const cloudflareR2 = /^[a-z0-9-]+\.r2\.dev$/i.test(mediaUrl.hostname);
-  const flypzWorkerAudio = mediaUrl.hostname.endsWith(".workers.dev") && mediaUrl.pathname.startsWith("/audio/tracks/");
-  if (mediaUrl.protocol !== "https:" || (!base44Media && !cloudflareR2 && !flypzWorkerAudio)) fail("track " + (index + 1) + " has an unexpected media URL");
+  const flypzWorkerAudio = mediaUrl.hostname === "flypz-radio-upload.dylan-hanigan1993.workers.dev" && /^\/audio\/tracks\/[A-Za-z0-9._-]+$/.test(mediaUrl.pathname);
+  if (mediaUrl.protocol !== "https:" || !flypzWorkerAudio) fail("track " + (index + 1) + " must use the production private-R2 audio Worker URL");
+  if (/bangin[\s_-]*fuzzies(?:[\s_-]*all[\s_-]*night[\s_-]*long)?/i.test(track.title + " " + track.artist)) fail("removed Bangin Fuzzies track must not return to the active catalogue");
 }
 const player = read("radio/full-player.html");
+const audioTag = player.match(/<audio\b[^>]*>/i)?.[0] || "";
+if (!audioTag.includes('preload="none"') || /\bautoplay\b/i.test(audioTag)) fail("radio must remain command-started with no autoplay or eager audio preload");
 const playerMatch = player.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!playerMatch) fail("canonical player module script is missing");
 if (!player.includes("fetch('./playlist.json'") || player.includes("const TRACKS=[")) fail("player must load the single canonical playlist.json");
@@ -56,6 +57,7 @@ const workerMirror = read("cloudflare/flypz-radio-upload/worker.js");
 if (workerMirror !== worker) fail("the Worker source mirror has drifted from the canonical deploy source");
 if (!worker.includes('url.pathname === "/api/rundown"') || !worker.includes('request.method === "PUT"')) fail("shared Producer Rundown cloud sync is missing");
 if (!worker.includes('url.pathname !== "/api/upload"') || !worker.includes('env.BUCKET.put') || !worker.includes("appendToPlaylist")) fail("secure R2 upload Worker is incomplete");
+if (!worker.includes('request.method === "HEAD"') || !worker.includes('const suffixLength = Number(match[2])') || !worker.includes('key.includes(String.fromCharCode(92))')) fail("audio Worker HEAD, suffix-range or path traversal protections are missing");
 if (worker.includes('url.pathname === "/api/migrate"') || worker.includes("migrateLegacyTrack") || worker.includes("/api/migrate-batch")) fail("temporary migration endpoints must remain removed from the production Worker");
 if (!worker.includes("FixedLengthStream") || !worker.includes("R2 upload verification failed.") || !worker.includes("await env.BUCKET.head(key)")) fail("R2 upload integrity verification is missing");
 if (!worker.includes('branch: "flypzmusic-radio-player"')) fail("new uploads must sync the published Pages playlist mirror");
