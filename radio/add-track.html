@@ -27,14 +27,7 @@
 <div class="status" id="status" aria-live="polite">Choose a song to begin.</div>
 <div id="result" class="small"></div>
 </section>
-<section class="panel" id="migrationPanel">
-<div class="eyebrow">03 · LIBRARY RECOVERY</div>
-<h2 style="margin:8px 0">Move the legacy library into private storage</h2>
-<p class="muted">This copies each remaining Base44-hosted track into the private FlyPZ R2 bucket, verifies the stored file, then updates both official playlists. Tracks that fail stay on their original URL. The process runs one track at a time.</p>
-<button id="migrateAll">MIGRATE ALL LEGACY TRACKS</button>
-<div class="status" id="migrationStatus" aria-live="polite">63 legacy tracks were present at the last audit. Check the current count before starting.</div>
-<div class="small" id="migrationDetails">Keep this page open while the migration runs. Use the same private upload password above.</div>
-</section>
+
 <section class="panel">
 <div class="eyebrow">ONE-TIME CONNECTION</div>
 <p class="muted">Connect the private FlyPZ.fm uploader once on this device. The upload password is not saved in this browser.</p>
@@ -46,6 +39,14 @@
 <span class="small" id="connectionStatus"></span>
 </details>
 <a class="link" href="https://github.com/FlyPzTa/FlyPz_HQ/blob/main/cloudflare/FLYPZ-RADIO-UPLOADER-SETUP.md" target="_blank" rel="noopener">OPEN ONE-TIME SETUP GUIDE ↗</a>
+</section>
+<section class="panel" id="migrationPanel">
+<div class="eyebrow">03 · LIBRARY RECOVERY</div>
+<h2 style="margin:8px 0">Move the legacy library into private storage</h2>
+<p class="muted">This copies each remaining Base44-hosted track into the private FlyPZ R2 bucket, verifies the stored file, then updates both official playlists. Tracks that fail stay on their original URL. The process runs one track at a time.</p>
+<button id="migrateAll">MIGRATE ALL LEGACY TRACKS</button>
+<div class="status" id="migrationStatus" aria-live="polite">Checking the current published playlist for legacy audio…</div>
+<div class="small" id="migrationDetails">Keep this page open while the migration runs. Use the same private upload password above.</div>
 </section>
 <section class="panel">
 <div class="eyebrow">WHAT HAPPENS WHEN YOU UPLOAD</div>
@@ -159,5 +160,6 @@ $('migrateAll').onclick=async()=>{
  }catch(error){$('migrationStatus').textContent=error.message||'Migration could not start.'}
  finally{busy=false;$('migrateAll').disabled=false;refreshButton()}
 };
+(async()=>{try{const r=await fetch('./playlist.json?migration_count='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error();const tracks=await r.json();const n=tracks.filter(t=>typeof t.url==='string'&&t.url.startsWith('https://media.base44.com/files/public/6b116ce826f34796764ed020/')).length;$('migrationStatus').textContent=n?n+' legacy tracks are still hosted on the retired Base44 media service. Start the protected migration below.':'No legacy Base44 audio URLs remain in the published playlist.';}catch{$('migrationStatus').textContent='Could not count legacy tracks right now. The migration button will check again before starting.'}})();
 refreshButton();
 </script></body></html>
