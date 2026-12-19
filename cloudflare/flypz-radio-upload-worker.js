@@ -79,6 +79,7 @@ async function migrateLegacyTrack(env, trackId, requestUrl) {
  } catch(e){await env.BUCKET.delete(key).catch(()=>{});throw e;}
 }
 
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
