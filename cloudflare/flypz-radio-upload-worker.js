@@ -120,18 +120,8 @@ async function appendToPlaylist(env, track) {
     const detail = await update.text();
     throw new Error("GitHub could not save the main playlist (" + update.status + "). " + detail.slice(0, 220));
   }
-  // The Pages branch is a published mirror. Keep it synced from main after the canonical commit.
-  let pagesSyncWarning = "";
-  try {
-    const published = await fetch(api + "?ref=flypzmusic-radio-player", { headers });
-    if (!published.ok) throw new Error("Could not read the Pages playlist (" + published.status + ").");
-    const publishedFile = await published.json();
-    const publishUpdate = await fetch(api, { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ message: "Sync " + entry.id + " into FlyPZ.fm Pages playlist", content, sha: publishedFile.sha, branch: "flypzmusic-radio-player" }) });
-    if (!publishUpdate.ok) throw new Error("Pages branch update failed (" + publishUpdate.status + ").");
-  } catch (error) {
-    pagesSyncWarning = "The canonical main playlist is saved, but Pages branch sync needs attention: " + error.message;
-  }
-  return { entry, pagesSyncWarning };
+  // GitHub Actions publishes the Pages mirror from main. Keep one writer for that branch.
+  return { entry, publication: "queued" };
 }
 
 export default {
@@ -211,7 +201,7 @@ export default {
     const audioUrl = new URL("/audio/" + key, request.url).toString();
     try {
       const saved = await appendToPlaylist(env, { title, artist, duration, url: audioUrl });
-      return json({ ok: true, track: saved.entry, warning: saved.pagesSyncWarning, message: "Uploaded and added to the official FlyPZ.fm playlist." }, 201, headers);
+      return json({ ok: true, track: saved.entry, warning: saved.pagesSyncWarning, message: "Uploaded and added to the official FlyPZ.fm playlist. Website publication is automatic." }, 201, headers);
     } catch (error) {
       await env.BUCKET.delete(key);
       return json({ error: error.message || "Playlist save failed. The uploaded file was rolled back." }, 502, headers);
