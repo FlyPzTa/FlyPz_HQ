@@ -142,7 +142,7 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');window
 
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
-let moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',voiceEnergy='hype',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,duckedVolume=null,lastShowSegment=-1,recentShowSegments=[],showOpened=false;
+let moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',voiceEnergy='hype',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,showRunId=0,duckedVolume=null,lastShowSegment=-1,recentShowSegments=[],showOpened=false;
 try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs')||'{}');if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(typeof p.moxieVoice==='string')moxieVoiceName=p.moxieVoice;if(typeof p.hypeVoice==='string')hypeVoiceName=p.hypeVoice;if(['hype','balanced','late'].includes(p.voiceEnergy))voiceEnergy=p.voiceEnergy;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
 function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs',JSON.stringify({moxie:moxieOn,hype:hypeOn,scratch:scratchOn,moxieVoice:moxieVoiceName,hypeVoice:hypeVoiceName,voiceEnergy,volume:showBusy&&duckedVolume!==null?duckedVolume:audio.volume}))}catch{}}
 const djLines=[
@@ -181,6 +181,7 @@ function chooseVoice(female){
   return scored.sort((a,b)=>b.score-a.score)[0]?.v||null;
 }
 function stopShowVoices(){
+  showRunId++;
   try{window.speechSynthesis?.cancel()}catch(e){}
   showBusy=false;
   if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}
@@ -188,10 +189,12 @@ function stopShowVoices(){
 function speakShow(lines){
   if(!('speechSynthesis'in window)||!lines?.length)return;
   try{
-    stopShowVoices();showBusy=true;duckedVolume=audio.volume;audio.volume=Math.min(duckedVolume,.10);
+    stopShowVoices();const runId=showRunId;showBusy=true;duckedVolume=audio.volume;audio.volume=Math.min(duckedVolume,.10);
     const queue=lines.slice();let n=0;
     $('djLine').textContent='ON AIR · '+queue[0].name+' IN THE MIX';
     const next=()=>{
+      if(runId!==showRunId)return;
+      if(audio.paused){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}return}
       if(n>=queue.length){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}return}
       const part=queue[n++];if(part.host==='moxie'?!moxieOn:!hypeOn)return next();
       const u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
