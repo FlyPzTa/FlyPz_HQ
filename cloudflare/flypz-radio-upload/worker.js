@@ -4,7 +4,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 function cors(request) {
   const origin = request.headers.get("Origin") || "";
   const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://flypzta.github.io";
-  return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,POST,PATCH,PUT,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
+  return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,HEAD,POST,PATCH,PUT,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
 }
 async function requestRateAllowed(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -143,21 +143,36 @@ export default {
       const handled = await handleListenerRequest(request, env, url, headers);
       if (handled) return handled;
     }
-    if (request.method === "GET" && url.pathname.startsWith("/audio/")) {
+    if ((request.method === "GET" || request.method === "HEAD") && url.pathname.startsWith("/audio/")) {
       let key;
       try { key = decodeURIComponent(url.pathname.slice(7)); } catch { return new Response("Not found", { status: 404, headers }); }
-      if (!key.startsWith("tracks/") || key.includes("..") || key.includes("\\\\")) return new Response("Not found", { status: 404, headers });
-      const range = request.headers.get("Range");
-      let object;
-      let status = 200;
+      if (!key.startsWith("tracks/") || key.includes("..") || key.includes(String.fromCharCode(92)) || key.split("/").some(part => !part || part === "." || part === "..")) return new Response("Not found", { status: 404, headers });
       const responseHeaders = { ...headers, "cache-control": "public, max-age=31536000, immutable", "accept-ranges": "bytes" };
       const meta = await env.BUCKET.head(key);
       if (!meta) return new Response("Not found", { status: 404, headers: responseHeaders });
-      if (range && /^bytes=\d*-\d*$/.test(range)) {
-        const [startText, endText] = range.slice(6).split("-");
-        const start = startText ? Number(startText) : 0;
-        const end = endText ? Math.min(Number(endText), meta.size - 1) : meta.size - 1;
-        if (start >= meta.size || end < start) return new Response("Invalid range", { status: 416, headers: { ...responseHeaders, "content-range": "bytes */" + meta.size } });
+      responseHeaders["content-type"] = meta.httpMetadata?.contentType || "audio/mpeg";
+      if (request.method === "HEAD") {
+        responseHeaders["content-length"] = String(meta.size);
+        return new Response(null, { status: 200, headers: responseHeaders });
+      }
+      const range = request.headers.get("Range");
+      let object;
+      let status = 200;
+      if (range) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+        if (!match || (!match[1] && !match[2])) return new Response("Invalid range", { status: 416, headers: { ...responseHeaders, "content-range": "bytes */" + meta.size } });
+        let start;
+        let end;
+        if (!match[1]) {
+          const suffixLength = Number(match[2]);
+          if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) return new Response("Invalid range", { status: 416, headers: { ...responseHeaders, "content-range": "bytes */" + meta.size } });
+          start = Math.max(meta.size - suffixLength, 0);
+          end = meta.size - 1;
+        } else {
+          start = Number(match[1]);
+          end = match[2] ? Math.min(Number(match[2]), meta.size - 1) : meta.size - 1;
+        }
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= meta.size || end < start) return new Response("Invalid range", { status: 416, headers: { ...responseHeaders, "content-range": "bytes */" + meta.size } });
         object = await env.BUCKET.get(key, { range: { offset: start, length: end - start + 1 } });
         if (!object) return new Response("Not found", { status: 404, headers: responseHeaders });
         responseHeaders["content-range"] = "bytes " + start + "-" + end + "/" + meta.size;
@@ -168,7 +183,6 @@ export default {
         if (!object) return new Response("Not found", { status: 404, headers: responseHeaders });
         responseHeaders["content-length"] = String(object.size);
       }
-      responseHeaders["content-type"] = object.httpMetadata?.contentType || "audio/mpeg";
       return new Response(object.body, { status, headers: responseHeaders });
     }
     if (request.method !== "POST" || url.pathname !== "/api/upload") return json({ error: "FlyPZ.fm upload endpoint." }, 404, headers);
