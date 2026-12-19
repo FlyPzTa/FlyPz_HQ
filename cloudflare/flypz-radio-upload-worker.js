@@ -98,7 +98,16 @@ export default {
     if (!title || title.length > 120 || !artist || artist.length > 120 || !Number.isInteger(duration) || duration < 1 || duration > 7200) return json({ error: "Check title, artist and duration." }, 400, headers);
     const key = "tracks/" + crypto.randomUUID() + "-" + safeName(file.name);
     const contentType = file.type && file.type.startsWith("audio/") ? file.type : "audio/mpeg";
-    await env.BUCKET.put(key, file.stream(), { httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { originalName: file.name } });
+    try {
+      const fixed = new FixedLengthStream(file.size);
+      const putPromise = env.BUCKET.put(key, fixed.readable, { httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { originalName: file.name } });
+      await Promise.all([file.stream().pipeTo(fixed.writable), putPromise]);
+      const stored = await env.BUCKET.head(key);
+      if (!stored || stored.size !== file.size) throw new Error("R2 upload verification failed.");
+    } catch (error) {
+      await env.BUCKET.delete(key).catch(() => {});
+      return json({ error: error.message || "Audio could not be stored in R2." }, 502, headers);
+    }
     const audioUrl = new URL("/audio/" + key, request.url).toString();
     try {
       const saved = await appendToPlaylist(env, { title, artist, duration, url: audioUrl });
