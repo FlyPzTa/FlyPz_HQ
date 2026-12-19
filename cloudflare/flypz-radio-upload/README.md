@@ -11,12 +11,14 @@ Storage: private R2 bucket `flypz-radio` via binding `BUCKET`.
 - `POST /api/requests` — public FlyPZ.fm listener request submission. Accepts JSON fields `name`, `discord`, `topic`, `message`, and honeypot `website`.
 - `GET /api/requests` — producer inbox; requires the existing `UPLOAD_TOKEN`.
 - `PATCH /api/requests/<id>` — producer status update; accepts `pending`, `approved`, `declined`, or `read`; requires the existing `UPLOAD_TOKEN`.
+- `GET /api/rundown` — load the shared Producer Rundown; requires the existing `UPLOAD_TOKEN`.
+- `PUT /api/rundown` — save up to 20 shared Producer Rundown cues; requires the existing `UPLOAD_TOKEN`.
 
 ## Request handling
 
 Listener submissions are stored as JSON objects under `requests/` in R2. The public endpoint validates the allowed Pages origin, field lengths, and required content; it includes a hidden honeypot and a best-effort limit of three requests per hour per hashed network address. The raw IP is not stored. Producer review is manual; submissions are never automatically broadcast or added to the music playlist.
 
-The private inbox page is `radio/request-inbox.html`. It asks for the existing `UPLOAD_TOKEN` at runtime and does not save it in browser storage. Keep that token private: it also authorizes music uploads.
+The private inbox page is `radio/request-inbox.html`. The player’s Producer Rundown also uses the same token for cloud sync. Both ask for the existing `UPLOAD_TOKEN` at runtime and do not save it in browser storage. Keep that token private: it also authorizes music uploads.
 
 ## Deployment safeguards
 
