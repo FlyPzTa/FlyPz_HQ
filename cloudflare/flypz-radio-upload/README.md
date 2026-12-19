@@ -1,6 +1,6 @@
 # FlyPZ.fm upload and listener request Worker
 
-The canonical deploy source is `../flypz-radio-upload-worker.js`, selected by `cloudflare/flypz-radio-upload-wrangler.toml`. `worker.js` in this folder is kept byte-for-byte synchronized as a readable mirror; deploy from the root Wrangler configuration so the existing bindings and secrets are retained.
+The canonical deploy source is `../flypz-radio-upload-worker.js`, selected by `cloudflare/flypz-radio-upload-wrangler.toml`. `worker.js` in this folder is kept byte-for-byte synchronized as a readable mirror; deploy from the root Wrangler configuration so the existing bindings and secrets are retained. The production Worker was updated on 2026-12-19 with standards-compliant byte-range handling, suffix-range support, HEAD metadata responses, and stricter object-key path validation.
 
 Production Worker: `flypz-radio-upload`
 Public endpoint: `https://flypz-radio-upload.dylan-hanigan1993.workers.dev`
