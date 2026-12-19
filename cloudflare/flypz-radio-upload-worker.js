@@ -52,45 +52,6 @@ async function appendToPlaylist(env, track) {
   return { entry, pagesSyncWarning };
 }
 
-async function migrateLegacyTrack(env, trackId, requestUrl) {
- const api="https://api.github.com/repos/FlyPzTa/FlyPz_HQ/contents/radio/playlist.json";
- const gh={authorization:"Bearer "+env.GITHUB_TOKEN,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"FlyPZ-FM-Radio-Migration"};
- const read=async branch=>{const r=await fetch(api+"?ref="+encodeURIComponent(branch),{headers:gh});if(!r.ok)throw new Error("Could not read "+branch+" playlist ("+r.status+").");const f=await r.json();const b=atob(f.content.replace(/\s/g,""));const bytes=Uint8Array.from(b,c=>c.charCodeAt(0));const tracks=JSON.parse(new TextDecoder().decode(bytes));if(!Array.isArray(tracks))throw new Error("Playlist format invalid.");return {file:f,tracks};};
- const main=await read("main");const target=main.tracks.find(t=>t.id===trackId);if(!target)throw new Error("Track ID not found.");
- if(!target.url||!target.url.startsWith("https://media.base44.com/files/public/6b116ce826f34796764ed020/")){let warning="";try{const pages=await read("flypzmusic-radio-player");if(JSON.stringify(pages.tracks)!==JSON.stringify(main.tracks)){const pageContent=encodeBase64(JSON.stringify(main.tracks,null,2)+String.fromCharCode(10));const pr=await fetch(api,{method:"PUT",headers:{...gh,"content-type":"application/json"},body:JSON.stringify({message:"Repair FlyPZ.fm Pages playlist mirror from canonical main",content:pageContent,sha:pages.file.sha,branch:"flypzmusic-radio-player"})});if(!pr.ok)throw new Error("Pages mirror repair failed ("+pr.status+").");}}catch(e){warning=e.message;}return {alreadyMigrated:true,trackId,url:target.url,warning};}
- const oldUrl=new URL(target.url);if(oldUrl.hostname!=="media.base44.com"||!oldUrl.pathname.startsWith("/files/public/6b116ce826f34796764ed020/"))throw new Error("Legacy source failed safety allowlist.");
- if(!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(oldUrl.pathname))throw new Error("Unsupported legacy audio extension.");
- const response=await fetch(oldUrl.toString(),{redirect:"follow"});if(!response.ok||!response.body)throw new Error("Legacy source download failed ("+response.status+").");
- const finalUrl=new URL(response.url||oldUrl.toString());if(finalUrl.hostname!=="media.base44.com"||!finalUrl.pathname.startsWith("/files/public/6b116ce826f34796764ed020/"))throw new Error("Legacy source redirected outside approved host.");
- const declared=Number(response.headers.get("content-length")||0);if(declared>MAX_BYTES)throw new Error("Legacy audio exceeds 100 MB.");
- const mime=response.headers.get("content-type")||"application/octet-stream";if(!(mime.startsWith("audio/")||mime==="application/octet-stream"||mime==="binary/octet-stream"))throw new Error("Source did not return audio.");
- const key="tracks/"+crypto.randomUUID()+"-"+safeName(decodeURIComponent(oldUrl.pathname.split("/").pop()));let count=0;
- try {
-  const uploadOptions={httpMetadata:{contentType:mime.startsWith("audio/")?mime:"audio/mpeg",cacheControl:"public, max-age=31536000, immutable"},customMetadata:{migratedFrom:"base44",legacyTrackId:trackId}};
-  if(declared>0){
-   const limiter=new TransformStream({transform(chunk,controller){count+=chunk.byteLength;if(count>MAX_BYTES)throw new Error("Legacy audio exceeded 100 MB while streaming.");controller.enqueue(chunk);}});
-   const fixed=new FixedLengthStream(declared);
-   const putPromise=env.BUCKET.put(key,fixed.readable,uploadOptions);
-   await response.body.pipeThrough(limiter).pipeTo(fixed.writable);
-   await putPromise;
-  }else{
-   const bytes=new Uint8Array(await response.arrayBuffer());
-   count=bytes.byteLength;
-   if(!count||count>MAX_BYTES)throw new Error("Legacy audio size is invalid or exceeds 100 MB.");
-   await env.BUCKET.put(key,bytes,uploadOptions);
-  }
-  const stored=await env.BUCKET.head(key);if(!stored||stored.size<1||stored.size>MAX_BYTES||(declared&&stored.size!==declared)||(count&&stored.size!==count))throw new Error("R2 verification failed.");
-  const newUrl=new URL("/audio/"+key,requestUrl).toString();const ids=main.tracks.filter(t=>t.url===target.url).map(t=>t.id);for(const t of main.tracks)if(t.url===target.url)t.url=newUrl;
-  const content=encodeBase64(JSON.stringify(main.tracks,null,2)+String.fromCharCode(10));
-  const update=await fetch(api,{method:"PUT",headers:{...gh,"content-type":"application/json"},body:JSON.stringify({message:"Migrate "+ids.join(", ")+" audio into private FlyPZ.fm R2",content,sha:main.file.sha,branch:"main"})});
-  if(!update.ok)throw new Error("GitHub main update failed ("+update.status+"); R2 copy rolled back.");
-  let warning="";
-  try{const pages=await read("flypzmusic-radio-player");const pageContent=encodeBase64(JSON.stringify(main.tracks,null,2)+String.fromCharCode(10));const pr=await fetch(api,{method:"PUT",headers:{...gh,"content-type":"application/json"},body:JSON.stringify({message:"Sync migrated audio "+ids.join(", ")+" to Pages",content:pageContent,sha:pages.file.sha,branch:"flypzmusic-radio-player"})});if(!pr.ok)throw new Error("Pages update failed ("+pr.status+").");}catch(e){warning="Main saved; Pages sync needs attention: "+e.message;}
-  return {migrated:true,trackIds:ids,url:newUrl,bytes:stored.size,warning};
- } catch(e){await env.BUCKET.delete(key).catch(()=>{});throw e;}
-}
-
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -123,14 +84,6 @@ export default {
       }
       responseHeaders["content-type"] = object.httpMetadata?.contentType || "audio/mpeg";
       return new Response(object.body, { status, headers: responseHeaders });
-    }
-    if (request.method === "POST" && url.pathname === "/api/migrate") {
-      if (!env.UPLOAD_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.UPLOAD_TOKEN) return json({ error: "Upload access denied." }, 401, headers);
-      let payload; try { payload = await request.json(); } catch { return json({ error: "Migration request must be JSON." }, 400, headers); }
-      const trackId = String(payload.trackId || "").trim();
-      if (!/^track-\d{3,}$/.test(trackId)) return json({ error: "A valid track ID is required." }, 400, headers);
-      try { return json({ ok: true, ...(await migrateLegacyTrack(env, trackId, request.url)) }, 200, headers); }
-      catch (error) { return json({ error: error.message || "Migration failed; original playlist entry was preserved." }, 502, headers); }
     }
     if (request.method !== "POST" || url.pathname !== "/api/upload") return json({ error: "FlyPZ.fm upload endpoint." }, 404, headers);
     if (!env.UPLOAD_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.UPLOAD_TOKEN) return json({ error: "Upload access denied." }, 401, headers);
