@@ -14,7 +14,11 @@ This Worker keeps the R2 bucket private while serving audio through the Worker a
    - `UPLOAD_TOKEN`: a long random password (at least 32 characters). This is the upload password you will enter on the Add Music page.
    - `GITHUB_TOKEN`: the fine-grained GitHub token. It stays in Cloudflare and must never be pasted into the radio page.
 6. Deploy the Worker again. Its URL will look like `https://flypz-radio-upload.<your-account>.workers.dev`.
-7. Open the FlyPZ.fm Add Music page, paste the Worker URL and the upload password, then save the Worker address on this device.
+7. Open the FlyPZ.fm Add Music page. The production Worker address is prefilled; enter the `UPLOAD_TOKEN` password and save the Worker address on this device if desired.
+
+## Existing library migration status
+
+The current published playlist contains 63 entries, and all 63 still reference legacy Base44 media URLs. The direct uploader is configured for new tracks, but the existing audio files have not yet been copied into private R2. Migrate the original audio files only after the source archive is available; upload and verify each file before changing its playlist URL or removing any legacy reference. Do not delete the original Base44 media during migration. The prepared source inventory identified 70 archive files with 63 unique tracks after exact-duplicate filtering.
 
 ## Daily use
 
