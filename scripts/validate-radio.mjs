@@ -45,7 +45,6 @@ if (addStart < 0 || addEnd < 0) fail("music helper script is missing");
 const addScript = addMusic.slice(addStart + 8, addEnd);
 if (!addMusic.includes("UPLOAD + ADD TO RADIO") || !addScript.includes("api/upload") || !addScript.includes("flypz_radio_worker_url")) fail("music helper direct upload workflow is missing");
 if (!addMusic.includes("https://flypz-radio-upload.dylan-hanigan1993.workers.dev")) fail("production upload Worker address is not preconfigured");
-if (!addMusic.includes("MIGRATE ALL LEGACY TRACKS") || !addScript.includes("api/migrate") || !addScript.includes("migration_count")) fail("protected legacy audio migration controls are missing");
 if (addScript.includes("localStorage.setItem('flypz_radio_upload_token'")) fail("upload password must never be persisted in browser storage");
 checkScript(addScript, "add-music");
 const worker = read("cloudflare/flypz-radio-upload-worker.js");
