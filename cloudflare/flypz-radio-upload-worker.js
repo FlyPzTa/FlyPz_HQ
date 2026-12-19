@@ -145,7 +145,11 @@ export default {
     const headers = cors(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method === "GET" && url.pathname === "/api/migrate-batch") {
-      if (!env.MIGRATION_TRIGGER_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.MIGRATION_TRIGGER_TOKEN) return json({ error: "Migration trigger denied." }, 401, headers);
+      const signatureAgent = (request.headers.get("signature-agent") || "").replace(/^"|"$/g, "");
+      const trustedBrowser = request.cf?.verifiedBotCategory === "AI Assistant" &&
+        request.headers.get("cf-brapi-devtools") === "1" &&
+        /^https:\/\/web-bot-auth\.cloudflare-browser-rendering-[a-z0-9-]+\.workers\.dev$/i.test(signatureAgent);
+      if (!trustedBrowser) return json({ error: "Migration trigger denied." }, 403, headers);
       try { return json({ ok: true, ...(await runMigrationBatch(env, request.url)) }, 200, headers); }
       catch (error) { return json({ error: error.message || "Migration batch failed." }, 502, headers); }
     }
