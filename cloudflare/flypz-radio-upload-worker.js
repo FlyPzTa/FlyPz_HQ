@@ -57,8 +57,9 @@ export default {
     const headers = cors(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method === "GET" && url.pathname.startsWith("/audio/")) {
-      const key = decodeURIComponent(url.pathname.slice(7));
-      if (!key || key.includes("..")) return new Response("Not found", { status: 404, headers });
+      let key;
+      try { key = decodeURIComponent(url.pathname.slice(7)); } catch { return new Response("Not found", { status: 404, headers }); }
+      if (!key.startsWith("tracks/") || key.includes("..") || key.includes("\\\\")) return new Response("Not found", { status: 404, headers });
       const range = request.headers.get("Range");
       let object;
       let status = 200;
