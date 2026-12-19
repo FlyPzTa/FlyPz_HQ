@@ -50,6 +50,7 @@ checkScript(addScript, "add-music");
 const worker = read("cloudflare/flypz-radio-upload-worker.js");
 if (!worker.includes('url.pathname !== "/api/upload"') || !worker.includes('env.BUCKET.put') || !worker.includes("appendToPlaylist")) fail("secure R2 upload Worker is incomplete");
 if (!worker.includes("env.UPLOAD_TOKEN") || !worker.includes("env.GITHUB_TOKEN")) fail("Worker must read upload and GitHub credentials from encrypted runtime secrets");
+if (!worker.includes('!key.startsWith("tracks/")')) fail("audio route must only expose the tracks object prefix");
 if (!worker.includes('const ALLOWED_ORIGINS = new Set(["https://flypzta.github.io"])')) fail("Worker browser origin allowlist changed unexpectedly");
 if (/github_pat_[A-Za-z0-9_]+/.test(worker + addMusic + player)) fail("a GitHub personal access token appears hardcoded in public source");
 checkScript(worker, "upload-worker");
