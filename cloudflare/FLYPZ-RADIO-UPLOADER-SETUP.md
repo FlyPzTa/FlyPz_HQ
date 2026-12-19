@@ -18,9 +18,9 @@ This Worker keeps the R2 bucket private while serving audio through the Worker a
 
 ## Current library status
 
-The canonical `radio/playlist.json` currently contains 63 tracks. All 63 entries have stable, unique IDs and unique HTTPS audio URLs routed through the production Worker at `/audio/tracks/...`; no legacy Base44 media URLs remain in the catalogue. The previously requested removal is reflected in the current playlist.
+The canonical `radio/playlist.json` contains 63 active tracks. A live R2 inventory audit confirmed that every active playlist URL maps to an existing object in the private `flypz-radio` bucket: 63 of 63 matched, with no missing audio objects. The active catalogue accounts for approximately 388 MB of audio. The obsolete Bangin Fuzzies object was confirmed as an unreferenced `track-004` object, deleted from R2, and verified absent afterward. All other active tracks were preserved.
 
-The catalogue and published Pages mirror have matching playlist content. This verifies the playlist references and branch synchronization, but it does not by itself prove that every underlying R2 object can be streamed. Preserve the audio objects and verify playback before any storage cleanup.
+The active catalogue contains no legacy Base44 media URLs. This verifies object existence and catalogue mapping; a browser playback/range-request smoke test is still required to verify the public Worker delivery path end to end.
 
 ## Daily use
 
