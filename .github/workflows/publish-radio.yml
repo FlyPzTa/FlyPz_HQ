@@ -1,0 +1,48 @@
+name: Publish FlyPZ.fm radio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "radio/**"
+      - ".github/workflows/publish-radio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flypz-radio-pages-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-radio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out authoritative main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: source
+          persist-credentials: false
+
+      - name: Check out the GitHub Pages publishing branch
+        uses: actions/checkout@v5
+        with:
+          ref: flypzmusic-radio-player
+          path: published
+
+      - name: Publish only the canonical radio directory
+        shell: bash
+        run: |
+          rsync -a --delete source/radio/ published/radio/
+          cd published
+          git add radio
+          if git diff --cached --quiet; then
+            echo "The published radio already matches main."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish FlyPZ.fm radio from main"
+          git push origin HEAD:flypzmusic-radio-player
