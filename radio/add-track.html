@@ -34,8 +34,7 @@
 <summary>Uploader connection settings</summary>
 <label for="workerUrl">Cloudflare Worker URL</label><input id="workerUrl" type="url" placeholder="https://flypz-radio-upload.YOUR-SUBDOMAIN.workers.dev">
 <label for="token">Private upload password</label><input id="token" type="password" autocomplete="off" placeholder="Enter the UPLOAD_TOKEN you set in Cloudflare">
-<label style="display:flex;align-items:center;gap:9px;font-size:13px"><input id="rememberToken" type="checkbox" checked style="width:auto"> Remember securely on this device so I do not have to enter it again</label>
-<button id="saveConnection">SAVE CONNECTION + PASSWORD</button>
+<button id="saveConnection">SAVE WORKER ADDRESS</button>
 <span class="small" id="connectionStatus"></span>
 </details>
 <a class="link" href="https://github.com/FlyPzTa/FlyPz_HQ/blob/main/cloudflare/FLYPZ-RADIO-UPLOADER-SETUP.md" target="_blank" rel="noopener">OPEN ONE-TIME SETUP GUIDE ↗</a>
@@ -57,7 +56,6 @@ const $=id=>document.getElementById(id);
 let stagedFile=null,metadataUrl=null,busy=false;
 const input=$('audioFile'),zone=$('dropzone');
 $('workerUrl').value=localStorage.getItem('flypz_radio_worker_url')||'https://flypz-radio-upload.dylan-hanigan1993.workers.dev';
-$('token').value=localStorage.getItem('flypz_radio_upload_token')||'';
 function stage(file){
  if(!file)return;
  if(!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)){ $('status').textContent='That file type is not supported. Choose an audio file.';return; }
@@ -98,7 +96,7 @@ input.addEventListener('change',()=>stage(input.files?.[0]));
 ['dragleave','drop'].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.remove('drag')}));
 zone.addEventListener('drop',e=>stage(e.dataTransfer?.files?.[0]));
 ['title','artist','duration','workerUrl','token'].forEach(id=>$(id).addEventListener('input',refreshButton));
-$('saveConnection').onclick=()=>{let u;try{u=new URL($('workerUrl').value.trim())}catch{}if(!u||u.protocol!=='https:'){$('connectionStatus').textContent='Enter a valid HTTPS Worker URL.';return}localStorage.setItem('flypz_radio_worker_url',u.origin);$('workerUrl').value=u.origin;if($('rememberToken').checked&&$('token').value.trim()){localStorage.setItem('flypz_radio_upload_token',$('token').value.trim());$('connectionStatus').textContent='Worker address and upload password saved on this device.'}else{localStorage.removeItem('flypz_radio_upload_token');$('connectionStatus').textContent='Worker address saved. Password will not be remembered.'}refreshButton()};
+$('saveConnection').onclick=()=>{let u;try{u=new URL($('workerUrl').value.trim())}catch{}if(!u||u.protocol!=='https:'){$('connectionStatus').textContent='Enter a valid HTTPS Worker URL.';return}localStorage.setItem('flypz_radio_worker_url',u.origin);$('workerUrl').value=u.origin;$('connectionStatus').textContent='Worker address saved on this device. Upload password is not stored.'refreshButton()};
 $('upload').onclick=async()=>{
  if(busy)return;
  const missing=missingRequirements();
