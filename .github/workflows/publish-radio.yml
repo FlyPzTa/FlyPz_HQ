@@ -26,6 +26,15 @@ jobs:
           path: source
           persist-credentials: false
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Validate the authoritative radio before publishing
+        working-directory: source
+        run: node scripts/validate-radio.mjs
+
       - name: Check out the GitHub Pages publishing branch
         uses: actions/checkout@v5
         with:
