@@ -29,6 +29,40 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
 .broadcast-mode.is-playing .now{box-shadow:0 0 90px #e3263624,0 0 130px #3fdcdd0b,inset 0 0 55px #e326360f}
 .mini{backdrop-filter:blur(16px);box-shadow:0 8px 30px #0009,0 0 22px #e3263621}
 @media(prefers-reduced-motion:reduce){body:before,.mark,.mark:after,.panel:before,.art,.eq-leds i,.dot.active{animation:none!important}*,*:before,*:after{transition-duration:.01ms!important}}
+
+/* FLYPZ FM VISIBLE STUDIO REDESIGN — stronger contrast and unmistakable live-room presence */
+:root{--cyan:#35e6e2;--hot:#ff3157;--gold:#ffd36b}
+body{background-color:#05070d!important;background-image:radial-gradient(ellipse at 12% 8%,#073f4a 0,transparent 38%),radial-gradient(ellipse at 88% 24%,#651225 0,transparent 40%),radial-gradient(ellipse at 50% 100%,#251044 0,transparent 48%),linear-gradient(135deg,#05070d,#0a0d17 48%,#100710)!important}
+body:before{inset:-10%;filter:blur(55px);opacity:.95;background:radial-gradient(ellipse at 18% 45%,#13c9d055,transparent 38%),radial-gradient(ellipse at 82% 38%,#ff174d55,transparent 40%);animation:flypzRoomPulse 7s ease-in-out infinite alternate}
+@keyframes flypzRoomPulse{from{transform:scale(.92) translate(-2%,1%);opacity:.55}to{transform:scale(1.12) translate(2%,-1%);opacity:1}}
+.wrap{max-width:1220px}
+.brand .mark{width:56px;height:56px;border-radius:18px;font-size:24px;background:linear-gradient(145deg,#ff3157 0%,#9b123d 42%,#102b43 100%);border:1px solid #ff8295;box-shadow:0 0 18px #ff3157aa,0 0 42px #35e6e255}
+.brand b{font-size:22px;text-shadow:0 0 18px #35e6e255}
+.live{border-color:#ff315799;color:#ffb5c3;box-shadow:0 0 18px #ff315733,inset 0 0 12px #ff31571c}
+.panel{background:linear-gradient(145deg,#171c29ed,#090d17f2 65%,#180b16ed);border-color:#38505f;box-shadow:0 18px 55px #0009,0 0 26px #24d8dc18}
+.station{border-color:#ff315766;box-shadow:0 18px 55px #0009,0 0 34px #ff31572c,inset 0 0 40px #35e6e20d}
+.station:after{content:"FLYPZ FM  •  LIVE FROM THE FLIPSIDE";position:absolute;right:18px;bottom:15px;color:#66f5ed;font-size:9px;font-weight:900;letter-spacing:.2em;text-shadow:0 0 12px #35e6e2;opacity:.8}
+.station h1{background:linear-gradient(100deg,#fff 0%,#ffb5c4 34%,#ff3157 57%,#58f5ef 100%);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 0 32px #ff315722}
+.eyebrow{color:#ffd36b;text-shadow:0 0 14px #ffd36b55}
+.now{border-color:#35e6e266;box-shadow:0 0 34px #35e6e222,inset 0 0 35px #35e6e20d}
+.art{width:88px;height:88px;border-radius:23px;background:linear-gradient(140deg,#ff3157,#78142f 48%,#062f43);border:1px solid #ff8da1;box-shadow:0 0 25px #ff315788,0 0 50px #35e6e233}
+.tracktitle{color:#fff;text-shadow:0 0 18px #35e6e244}
+.eq-shell{border:1px solid #35e6e288;background:radial-gradient(ellipse at 50% 110%,#ff174d55,transparent 68%),radial-gradient(ellipse at 50% 0%,#0e677055,transparent 70%),#070b13;box-shadow:inset 0 0 32px #35e6e233,0 0 28px #35e6e233}
+.eq-shell canvas{height:112px}
+.eq-top span:last-child{color:#70fff3;text-shadow:0 0 10px #35e6e2}
+.eq-leds i{width:6px;height:6px;box-shadow:0 0 12px currentColor}
+.play{background:linear-gradient(110deg,#ff3157,#c81545 55%,#8124a2);border-color:#ff8295;box-shadow:0 0 22px #ff315766;font-size:14px}
+.play:hover{background:linear-gradient(110deg,#ff5474,#e21d54 55%,#a438c2)}
+button:hover{box-shadow:0 0 18px #35e6e233}
+.djline{border-color:#35e6e255;background:linear-gradient(90deg,#29101d,#10212a);color:#d8fffb;box-shadow:inset 0 0 18px #35e6e211}
+.library{border-color:#344c59}
+.song{background:linear-gradient(100deg,#111723,#101018);border-color:#273a48}
+.song:hover,.song.current{border-color:#ff3157;background:linear-gradient(100deg,#28121d,#10212a);box-shadow:0 0 18px #ff315722}
+.progress{background:#263341}.bar{background:linear-gradient(90deg,#ff3157,#ffcf63,#35e6e2);box-shadow:0 0 12px #35e6e2}
+.is-playing .station,.is-playing .now{border-color:#ff5475;box-shadow:0 0 44px #ff315744,0 0 70px #35e6e21c,inset 0 0 38px #ff315711}
+.is-playing .eq-shell{box-shadow:inset 0 0 40px #ff315744,0 0 38px #35e6e255,0 0 70px #ff315733}
+@media(max-width:720px){.station:after{font-size:8px;right:12px;bottom:10px}.art{width:70px;height:70px}.eq-shell canvas{height:88px}}
+
 </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="mark">FZ</div><div><b>FlyPZ.fm</b><small>THE FLIPSIDE · RADIO SHOW</small></div></div><div class="live" id="statePill">● STANDBY</div></header>
 <section class="hero"><div class="panel station"><div class="eyebrow">MOXIE + THE HYPE WOMAN · ON AIR</div><h1>THE SOUND<br>OF THE FLIPSIDE.</h1><p>Original cuts, DJ banter, big energy and the FlyPZ sound. You are not just listening — you are in the show.</p><div class="onair"><span class="dot" id="statusDot"></span><span id="statusText">PLAYER STOPPED · START WHEN READY</span></div><div class="controls"><button class="play" id="startBtn">▶ START RADIO</button><button id="shareBtn">↗ Share player</button><button id="miniBtn">▣ Mini player</button></div></div>
 <div class="panel now"><div><div class="eyebrow">NOW PLAYING</div><div style="display:flex;gap:13px;align-items:center;margin-top:12px"><div class="art">FZ</div><div style="min-width:0"><div class="tracktitle" id="currentTitle">FlyPZ.fm is standing by</div><div class="artist" id="currentArtist">Press START RADIO to begin</div><div class="djline" id="djLine">MOXIE & THE HYPE WOMAN · ON-AIR TEAM STANDING BY</div><details class="voice-settings"><summary>VOICE STUDIO · CHOOSE YOUR DEVICE VOICES</summary><div class="voice-grid"><label>MOXIE<select id="moxieVoice"><option value="">AUTO · RECOMMENDED</option></select></label><label>HYPE WOMAN<select id="hypeVoice"><option value="">AUTO · RECOMMENDED</option></select></label><label>SHOW ENERGY<select id="voiceEnergy"><option value="hype">HYPE MODE · BIG ENERGY</option><option value="balanced">BALANCED · NATURAL</option><option value="late">LATE NIGHT · SMOOTH</option></select></label></div><p>Choose the delivery vibe. Voice quality and available voices depend on this device/browser; preferences stay saved on this device.</p></details><details class="soundboard"><summary>THE COMEDY SOUND DECK · LIVE BUTTONS</summary><div class="soundgrid"><button type="button" data-sound="airhorn">📣 AIRHORN</button><button type="button" data-sound="rimshot">🥁 BAD JOKE</button><button type="button" data-sound="buzzer">🚨 WRONG ANSWER</button><button type="button" data-sound="scratch">💿 RECORD SCRATCH</button><button type="button" data-sound="sting">🎬 DRAMATIC STING</button><button type="button" data-sound="victory">🏆 VICTORY</button></div><small>Original synthesized effects · tap to fire · sound plays through the player audio output.</small></details>\n<details class="soundboard"><summary>THE PRODUCER BOOTH · LIVE SHOW CONTROL</summary><div class="soundgrid"><button type="button" id="runSegment">🎙 RUN NEXT SEGMENT</button><button type="button" id="stationId">📻 STATION ID</button><button type="button" id="trackIntro">🎧 TRACK INTRO</button><a href="./call-in.html" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 7px;border:1px solid #70404a;border-radius:9px;background:#211a21;color:#ffdce2;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.06em">🎙 JOIN THE CROWD</a></div><small>Manual controls for the live show. Crowd call-ins route through Discord; listeners are never put on-air automatically.</small></details>
