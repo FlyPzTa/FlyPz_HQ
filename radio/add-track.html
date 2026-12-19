@@ -27,6 +27,14 @@
 <div class="status" id="status" aria-live="polite">Choose a song to begin.</div>
 <div id="result" class="small"></div>
 </section>
+<section class="panel" id="migrationPanel">
+<div class="eyebrow">03 · LIBRARY RECOVERY</div>
+<h2 style="margin:8px 0">Move the legacy library into private storage</h2>
+<p class="muted">This copies each remaining Base44-hosted track into the private FlyPZ R2 bucket, verifies the stored file, then updates both official playlists. Tracks that fail stay on their original URL. The process runs one track at a time.</p>
+<button id="migrateAll">MIGRATE ALL LEGACY TRACKS</button>
+<div class="status" id="migrationStatus" aria-live="polite">63 legacy tracks were present at the last audit. Check the current count before starting.</div>
+<div class="small" id="migrationDetails">Keep this page open while the migration runs. Use the same private upload password above.</div>
+</section>
 <section class="panel">
 <div class="eyebrow">ONE-TIME CONNECTION</div>
 <p class="muted">Connect the private FlyPZ.fm uploader once on this device. The upload password is not saved in this browser.</p>
@@ -113,6 +121,43 @@ $('upload').onclick=async()=>{
   stagedFile=null;input.value='';if(metadataUrl)URL.revokeObjectURL(metadataUrl);metadataUrl=null;$('filemeta').textContent='Track added. Drop another file whenever you are ready.';$('title').value='';$('duration').value='';
  }catch(error){$('status').textContent=error.message||'Upload failed. Your existing music library was not changed.'}
  finally{busy=false;refreshButton()}
+};
+$('migrateAll').onclick=async()=>{
+ if(busy)return;
+ const token=$('token').value.trim();
+ let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{}
+ if(!token||!endpoint||endpoint.protocol!=='https:'){$('migrationStatus').textContent='Enter the private upload password and a valid HTTPS Worker URL first.';return}
+ if(!window.confirm('Start the one-by-one migration of every remaining legacy audio file into private Cloudflare R2? The playlist will only be changed after each file is verified. Keep this tab open.'))return;
+ busy=true;refreshButton();$('migrateAll').disabled=true;$('migrationDetails').textContent='Connecting to the official playlist…';
+ let succeeded=0,failed=0,already=0;const failures=[];let pending=[];
+ try{
+  const list=await fetch('./playlist.json?migration_check='+Date.now(),{cache:'no-store'});
+  if(!list.ok)throw new Error('Could not read the published playlist ('+list.status+').');
+  const tracks=await list.json();
+  pending=tracks.filter(t=>typeof t.url==='string'&&t.url.startsWith('https://media.base44.com/files/public/6b116ce826f34796764ed020/'));
+  if(!pending.length){$('migrationStatus').textContent='No legacy Base44 audio URLs remain in the published playlist.';$('migrationDetails').textContent='The published catalogue is already using migrated or current audio URLs.';return}
+  $('migrationDetails').textContent=pending.length+' legacy playlist entries found. Processing sequentially; duplicate source URLs are migrated together.';
+  for(let i=0;i<pending.length;i++){
+   const track=pending[i];$('migrationStatus').textContent='Migrating '+(i+1)+' of '+pending.length+': '+track.title+' — '+track.artist;
+   try{
+    const response=await fetch(new URL('/api/migrate',endpoint.origin),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({trackId:track.id})});
+    const data=await response.json().catch(()=>({error:'Worker returned an unreadable response.'}));
+    if(!response.ok||!data.ok)throw new Error(data.error||'Migration failed.');
+    if(data.migrated){succeeded+=(data.trackIds||[track.id]).length;if(data.warning)failures.push(data.warning)}
+    else if(data.alreadyMigrated)already++;
+    $('migrationDetails').textContent='Completed '+(i+1)+'/'+pending.length+' · migrated '+succeeded+' · already moved '+already+' · errors '+failed;
+   }catch(error){
+    failed++;failures.push(track.id+' ('+track.title+'): '+(error.message||'unknown error'));
+    $('migrationDetails').textContent='Completed '+(i+1)+'/'+pending.length+' · migrated '+succeeded+' · already moved '+already+' · errors '+failed;
+    if(/access denied|401/i.test(error.message||''))break;
+   }
+  }
+  const verify=await fetch('./playlist.json?migration_verify='+Date.now(),{cache:'no-store'});
+  let remaining='unknown';if(verify.ok){const current=await verify.json();remaining=current.filter(t=>typeof t.url==='string'&&t.url.startsWith('https://media.base44.com/files/public/6b116ce826f34796764ed020/')).length}
+  $('migrationStatus').textContent='Migration pass finished. '+succeeded+' track entries migrated; '+already+' were already moved; '+failed+' errors. Legacy URLs remaining in published playlist: '+remaining+'.';
+  $('migrationDetails').textContent=failures.length?failures.slice(0,12).join(' | '):'All requested migration calls completed without reported errors. Re-open the player after the playlist publishes.';
+ }catch(error){$('migrationStatus').textContent=error.message||'Migration could not start.'}
+ finally{busy=false;$('migrateAll').disabled=false;refreshButton()}
 };
 refreshButton();
 </script></body></html>
