@@ -9,7 +9,9 @@ on:
       - "cloudflare/flypz-radio-upload-worker.js"
       - "cloudflare/flypz-radio-upload/worker.js"
       - "cloudflare/flypz-radio-upload/README.md"
+      - "cloudflare/flypz-radio-upload-wrangler.toml"
       - "cloudflare/FLYPZ-RADIO-UPLOADER-SETUP.md"
+      - "cloudflare/flypz-radio-upload-wrangler.toml"
       - ".github/workflows/validate-radio.yml"
   pull_request:
     paths:
