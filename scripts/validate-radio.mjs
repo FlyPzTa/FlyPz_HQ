@@ -52,6 +52,8 @@ if (!addMusic.includes("UPLOAD + ADD TO RADIO") || !addScript.includes("api/uplo
 if (!addMusic.includes("https://flypz-radio-upload.dylan-hanigan1993.workers.dev")) fail("production upload Worker address is not preconfigured");
 if (addScript.includes("localStorage.setItem('flypz_radio_upload_token'")) fail("upload password must never be persisted in browser storage");
 checkScript(addScript, "add-music");
+const workerConfig = read("cloudflare/flypz-radio-upload-wrangler.toml");
+if (!workerConfig.includes('name = "flypz-radio-upload"') || !workerConfig.includes('main = "flypz-radio-upload-worker.js"') || !workerConfig.includes('compatibility_date = "2026-12-18"') || !workerConfig.includes('bucket_name = "flypz-radio"')) fail("Cloudflare Worker deploy config is out of sync with production");
 const worker = read("cloudflare/flypz-radio-upload-worker.js");
 const workerMirror = read("cloudflare/flypz-radio-upload/worker.js");
 if (workerMirror !== worker) fail("the Worker source mirror has drifted from the canonical deploy source");
