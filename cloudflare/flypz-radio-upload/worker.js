@@ -4,7 +4,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 function cors(request) {
   const origin = request.headers.get("Origin") || "";
   const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://flypzta.github.io";
-  return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,POST,PATCH,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
+  return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,POST,PATCH,PUT,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
 }
 async function requestRateAllowed(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -70,6 +70,22 @@ async function handleListenerRequest(request, env, url, headers) {
     await env.BUCKET.put(key, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
     return json({ ok: true, request: record }, 200, headers);
   }
+  if (url.pathname === "/api/rundown" && (request.method === "GET" || request.method === "PUT")) {
+    if (!isAdmin) return json({ error: "Producer access required." }, 401, headers);
+    const key = "producer/rundown.json";
+    if (request.method === "GET") {
+      const stored = await env.BUCKET.get(key);
+      if (!stored) return json({ ok: true, cues: [], updatedAt: null }, 200, headers);
+      try { const record = await stored.json(); return json({ ok: true, cues: Array.isArray(record.cues) ? record.cues.slice(0, 20) : [], updatedAt: record.updatedAt || null }, 200, headers); } catch { return json({ error: "Producer rundown data could not be read." }, 500, headers); }
+    }
+    if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Use a JSON rundown update." }, 415, headers);
+    let body; try { body = await request.json(); } catch { return json({ error: "Rundown update could not be read." }, 400, headers); }
+    if (!Array.isArray(body.cues) || body.cues.length > 20) return json({ error: "Rundown must contain no more than 20 cues." }, 400, headers);
+    const cues = body.cues.map(value => String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").replace(/[<>]/g, "").trim().slice(0, 110)).filter(Boolean);
+    const record = { cues, updatedAt: new Date().toISOString() };
+    await env.BUCKET.put(key, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+    return json({ ok: true, cues, updatedAt: record.updatedAt }, 200, headers);
+  }
   return null;
 }
 function safeName(name) {
@@ -123,7 +139,7 @@ export default {
     const url = new URL(request.url);
     const headers = cors(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (url.pathname === "/api/requests" || /^\/api\/requests\//.test(url.pathname)) {
+    if (url.pathname === "/api/requests" || /^\/api\/requests\//.test(url.pathname) || url.pathname === "/api/rundown") {
       const handled = await handleListenerRequest(request, env, url, headers);
       if (handled) return handled;
     }
