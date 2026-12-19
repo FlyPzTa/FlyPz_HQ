@@ -66,9 +66,20 @@ async function migrateLegacyTrack(env, trackId, requestUrl) {
  const mime=response.headers.get("content-type")||"application/octet-stream";if(!(mime.startsWith("audio/")||mime==="application/octet-stream"||mime==="binary/octet-stream"))throw new Error("Source did not return audio.");
  const key="tracks/"+crypto.randomUUID()+"-"+safeName(decodeURIComponent(oldUrl.pathname.split("/").pop()));let count=0;
  try {
-  const limiter=new TransformStream({transform(chunk,controller){count+=chunk.byteLength;if(count>MAX_BYTES)throw new Error("Legacy audio exceeded 100 MB while streaming.");controller.enqueue(chunk);}});
-  await env.BUCKET.put(key,response.body.pipeThrough(limiter),{httpMetadata:{contentType:mime.startsWith("audio/")?mime:"audio/mpeg",cacheControl:"public, max-age=31536000, immutable"},customMetadata:{migratedFrom:"base44",legacyTrackId:trackId}});
-  const stored=await env.BUCKET.head(key);if(!stored||stored.size<1||stored.size>MAX_BYTES||(declared&&stored.size!==declared))throw new Error("R2 verification failed.");
+  const uploadOptions={httpMetadata:{contentType:mime.startsWith("audio/")?mime:"audio/mpeg",cacheControl:"public, max-age=31536000, immutable"},customMetadata:{migratedFrom:"base44",legacyTrackId:trackId}};
+  if(declared>0){
+   const limiter=new TransformStream({transform(chunk,controller){count+=chunk.byteLength;if(count>MAX_BYTES)throw new Error("Legacy audio exceeded 100 MB while streaming.");controller.enqueue(chunk);}});
+   const fixed=new FixedLengthStream(declared);
+   const putPromise=env.BUCKET.put(key,fixed.readable,uploadOptions);
+   await response.body.pipeThrough(limiter).pipeTo(fixed.writable);
+   await putPromise;
+  }else{
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   count=bytes.byteLength;
+   if(!count||count>MAX_BYTES)throw new Error("Legacy audio size is invalid or exceeds 100 MB.");
+   await env.BUCKET.put(key,bytes,uploadOptions);
+  }
+  const stored=await env.BUCKET.head(key);if(!stored||stored.size<1||stored.size>MAX_BYTES||(declared&&stored.size!==declared)||(count&&stored.size!==count))throw new Error("R2 verification failed.");
   const newUrl=new URL("/audio/"+key,requestUrl).toString();const ids=main.tracks.filter(t=>t.url===target.url).map(t=>t.id);for(const t of main.tracks)if(t.url===target.url)t.url=newUrl;
   const content=encodeBase64(JSON.stringify(main.tracks,null,2)+String.fromCharCode(10));
   const update=await fetch(api,{method:"PUT",headers:{...gh,"content-type":"application/json"},body:JSON.stringify({message:"Migrate "+ids.join(", ")+" audio into private FlyPZ.fm R2",content,sha:main.file.sha,branch:"main"})});
