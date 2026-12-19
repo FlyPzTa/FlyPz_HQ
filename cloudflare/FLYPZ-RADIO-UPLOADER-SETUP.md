@@ -28,7 +28,7 @@ The active catalogue contains no legacy Base44 media URLs. This verifies object 
 2. Edit the suggested title, artist, and detected duration as needed.
 3. Press **UPLOAD + ADD TO RADIO**.
 
-The Worker stores the audio in the private R2 bucket, appends it to the canonical `radio/playlist.json` on `main`, then syncs the same playlist to the Pages publishing branch. The GitHub integrity check runs on `main`, and the Pages deployment publishes the new song. Existing songs are preserved.
+The Worker stores the audio in the private R2 bucket and appends it only to the canonical `radio/playlist.json` on `main`. GitHub Actions validates that commit and publishes the radio directory to the Pages branch. This leaves one writer for the published mirror and avoids competing direct branch updates. Existing songs are preserved.
 
 ## Security
 
