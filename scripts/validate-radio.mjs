@@ -62,7 +62,7 @@ if (!worker.includes('url.pathname !== "/api/upload"') || !worker.includes('env.
 if (!worker.includes('request.method === "HEAD"') || !worker.includes('const suffixLength = Number(match[2])') || !worker.includes('key.includes(String.fromCharCode(92))')) fail("audio Worker HEAD, suffix-range or path traversal protections are missing");
 if (worker.includes('url.pathname === "/api/migrate"') || worker.includes("migrateLegacyTrack") || worker.includes("/api/migrate-batch")) fail("temporary migration endpoints must remain removed from the production Worker");
 if (!worker.includes("FixedLengthStream") || !worker.includes("R2 upload verification failed.") || !worker.includes("await env.BUCKET.head(key)")) fail("R2 upload integrity verification is missing");
-if (!worker.includes('branch: "flypzmusic-radio-player"')) fail("new uploads must sync the published Pages playlist mirror");
+if (!worker.includes('branch: "main"') || worker.includes('branch: "flypzmusic-radio-player"')) fail("uploads must write only to main; GitHub Actions owns the Pages mirror");
 if (!worker.includes("env.UPLOAD_TOKEN") || !worker.includes("env.GITHUB_TOKEN")) fail("Worker must read upload and GitHub credentials from encrypted runtime secrets");
 if (!worker.includes('!key.startsWith("tracks/")')) fail("audio route must only expose the tracks object prefix");
 if (!worker.includes('const ALLOWED_ORIGINS = new Set(["https://flypzta.github.io"])')) fail("Worker browser origin allowlist changed unexpectedly");
