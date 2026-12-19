@@ -91,79 +91,11 @@ async function migrateLegacyTrack(env, trackId, requestUrl) {
 }
 
 
-async function runMigrationBatch(env, requestUrl) {
-  const stateKey = "migration-state/progress.json";
-  let state = { attempts: {}, migrated: [], failed: {}, errors: [], batchRuns: 0 };
-  const previous = await env.BUCKET.get(stateKey);
-  if (previous) {
-    try { state = { ...state, ...JSON.parse(await previous.text()) }; } catch {}
-  }
-  state.batchRuns = Number(state.batchRuns || 0) + 1;
-  state.lastRun = new Date().toISOString();
-  const api = "https://api.github.com/repos/FlyPzTa/FlyPz_HQ/contents/radio/playlist.json";
-  const gh = { authorization: "Bearer " + env.GITHUB_TOKEN, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "FlyPZ-FM-Authenticated-Migration" };
-  const read = async branch => {
-    const response = await fetch(api + "?ref=" + encodeURIComponent(branch), { headers: gh });
-    if (!response.ok) throw new Error("Could not read " + branch + " playlist (" + response.status + ").");
-    const file = await response.json();
-    const binary = atob(file.content.replace(/\s/g, ""));
-    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
-    const tracks = JSON.parse(new TextDecoder().decode(bytes));
-    if (!Array.isArray(tracks)) throw new Error("Playlist is not a valid array.");
-    return { file, tracks };
-  };
-  const legacyPrefix = "https://media.base44.com/files/public/6b116ce826f34796764ed020/";
-  let { tracks } = await read("main");
-  const attempted = new Set();
-  const results = [];
-  for (let i = 0; i < 5; i++) {
-    const target = tracks.find(t => t.url && t.url.startsWith(legacyPrefix) && !attempted.has(t.id) && Number(state.attempts?.[t.id] || 0) < 3);
-    if (!target) break;
-    attempted.add(target.id);
-    try {
-      const result = await migrateLegacyTrack(env, target.id, requestUrl);
-      if (result.migrated) {
-        for (const id of result.trackIds || [target.id]) if (!state.migrated.includes(id)) state.migrated.push(id);
-        results.push({ trackId: target.id, status: "migrated", trackIds: result.trackIds || [target.id], bytes: result.bytes, warning: result.warning || "" });
-      } else {
-        results.push({ trackId: target.id, status: "already-migrated", warning: result.warning || "" });
-      }
-      delete state.failed[target.id];
-    } catch (error) {
-      const attempts = Number(state.attempts[target.id] || 0) + 1;
-      state.attempts[target.id] = attempts;
-      state.failed[target.id] = { attempts, error: String(error?.message || error).slice(0, 500), lastAttempt: new Date().toISOString() };
-      state.errors = [...(state.errors || []).slice(-19), { trackId: target.id, attempts, error: String(error?.message || error).slice(0, 500) }];
-      results.push({ trackId: target.id, status: attempts >= 3 ? "failed-after-3-attempts" : "retry-needed", error: String(error?.message || error).slice(0, 500) });
-    }
-    tracks = (await read("main")).tracks;
-  }
-  const remaining = tracks.filter(t => t.url && t.url.startsWith(legacyPrefix));
-  const retryable = remaining.filter(t => Number(state.attempts?.[t.id] || 0) < 3);
-  state.remainingLegacy = remaining.length;
-  state.retryable = retryable.length;
-  state.failedTrackIds = remaining.filter(t => Number(state.attempts?.[t.id] || 0) >= 3).map(t => t.id);
-  state.completed = remaining.length === 0;
-  state.updatedAt = new Date().toISOString();
-  state.lastResults = results;
-  await env.BUCKET.put(stateKey, JSON.stringify(state, null, 2), { httpMetadata: { contentType: "application/json", cacheControl: "no-store" } });
-  return { processed: results.length, remainingLegacy: state.remainingLegacy, retryable: state.retryable, failedTrackIds: state.failedTrackIds, completed: state.completed, results };
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const headers = cors(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (request.method === "GET" && url.pathname === "/api/migrate-batch") {
-      const signatureAgent = (request.headers.get("signature-agent") || "").replace(/^"|"$/g, "");
-      const trustedBrowser = request.cf?.verifiedBotCategory === "AI Assistant" &&
-        request.headers.get("cf-brapi-devtools") === "1" &&
-        /^https:\/\/web-bot-auth\.cloudflare-browser-rendering-[a-z0-9-]+\.workers\.dev$/i.test(signatureAgent);
-      if (!trustedBrowser) return json({ error: "Migration trigger denied." }, 403, headers);
-      try { return json({ ok: true, ...(await runMigrationBatch(env, request.url)) }, 200, headers); }
-      catch (error) { return json({ error: error.message || "Migration batch failed." }, 502, headers); }
-    }
     if (request.method === "GET" && url.pathname.startsWith("/audio/")) {
       let key;
       try { key = decodeURIComponent(url.pathname.slice(7)); } catch { return new Response("Not found", { status: 404, headers }); }
