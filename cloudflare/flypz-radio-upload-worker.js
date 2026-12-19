@@ -81,6 +81,64 @@ async function migrateLegacyTrack(env, trackId, requestUrl) {
 
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil((async () => {
+      const stateKey = "migration-state/progress.json";
+      let state = { attempts: {}, migrated: [], failed: {}, errors: [], runs: 0 };
+      const previous = await env.BUCKET.get(stateKey);
+      if (previous) {
+        try { state = { ...state, ...JSON.parse(await previous.text()) }; } catch {}
+      }
+      state.runs = Number(state.runs || 0) + 1;
+      state.lastRun = new Date().toISOString();
+      const api = "https://api.github.com/repos/FlyPzTa/FlyPz_HQ/contents/radio/playlist.json";
+      const gh = { authorization: "Bearer " + env.GITHUB_TOKEN, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "FlyPZ-FM-Automated-Migration" };
+      const read = await fetch(api + "?ref=main", { headers: gh });
+      if (!read.ok) throw new Error("Main playlist read failed (" + read.status + ").");
+      const file = await read.json();
+      const binary = atob(file.content.replace(/\\s/g, ""));
+      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      const tracks = JSON.parse(new TextDecoder().decode(bytes));
+      if (!Array.isArray(tracks)) throw new Error("Main playlist is not a valid array.");
+      const legacyPrefix = "https://media.base44.com/files/public/6b116ce826f34796764ed020/";
+      let processed = 0;
+      for (let i = 0; i < 3; i++) {
+        const target = tracks.find(t => t.url && t.url.startsWith(legacyPrefix) && Number(state.attempts?.[t.id] || 0) < 3);
+        if (!target) break;
+        try {
+          const result = await migrateLegacyTrack(env, target.id, "https://flypz-radio-upload.dylan-hanigan1993.workers.dev/");
+          if (result.migrated) {
+            for (const id of result.trackIds || [target.id]) if (!state.migrated.includes(id)) state.migrated.push(id);
+            state.lastResult = { trackId: target.id, status: "migrated", bytes: result.bytes, warning: result.warning || "" };
+          } else if (result.alreadyMigrated) {
+            state.lastResult = { trackId: target.id, status: "already-migrated", warning: result.warning || "" };
+          }
+          delete state.failed[target.id];
+        } catch (error) {
+          const attempts = Number(state.attempts[target.id] || 0) + 1;
+          state.attempts[target.id] = attempts;
+          state.failed[target.id] = { attempts, error: String(error?.message || error).slice(0, 500), lastAttempt: new Date().toISOString() };
+          state.errors = [...(state.errors || []).slice(-19), { trackId: target.id, attempts, error: String(error?.message || error).slice(0, 500) }];
+          state.lastResult = { trackId: target.id, status: attempts >= 3 ? "failed-after-3-attempts" : "retry-needed" };
+        }
+        processed++;
+        const refreshed = await fetch(api + "?ref=main", { headers: gh });
+        if (!refreshed.ok) throw new Error("Playlist refresh failed (" + refreshed.status + ").");
+        const freshFile = await refreshed.json();
+        const freshBinary = atob(freshFile.content.replace(/\\s/g, ""));
+        const freshBytes = Uint8Array.from(freshBinary, c => c.charCodeAt(0));
+        tracks.splice(0, tracks.length, ...JSON.parse(new TextDecoder().decode(freshBytes)));
+      }
+      const remaining = tracks.filter(t => t.url && t.url.startsWith(legacyPrefix));
+      const retryable = remaining.filter(t => Number(state.attempts?.[t.id] || 0) < 3);
+      state.remainingLegacy = remaining.length;
+      state.retryable = retryable.length;
+      state.completed = remaining.length === 0;
+      state.updatedAt = new Date().toISOString();
+      await env.BUCKET.put(stateKey, JSON.stringify(state, null, 2), { httpMetadata: { contentType: "application/json", cacheControl: "no-store" } });
+      console.log(JSON.stringify({ event: "flypz-migration-progress", processed, remaining: state.remainingLegacy, retryable: state.retryable, completed: state.completed, lastResult: state.lastResult }));
+    })().catch(error => console.error("FlyPZ.fm scheduled migration error:", error?.stack || error)));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const headers = cors(request);
