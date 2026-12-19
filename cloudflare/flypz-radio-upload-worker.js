@@ -4,7 +4,89 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 function cors(request) {
   const origin = request.headers.get("Origin") || "";
   const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://flypzta.github.io";
-  return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
+  return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,POST,PATCH,PUT,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
+}
+async function requestRateAllowed(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  const key = "request-limits/" + hash + ".json";
+  const hour = Math.floor(Date.now() / 3600000);
+  const prior = await env.BUCKET.get(key);
+  let record = { hour, count: 0 };
+  if (prior) { try { const parsed = await prior.json(); if (parsed.hour === hour) record = parsed; } catch {} }
+  if (record.count >= 3) return false;
+  record.count++;
+  await env.BUCKET.put(key, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+  return true;
+}
+function cleanRequestText(value, max) {
+  return String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+async function handleListenerRequest(request, env, url, headers) {
+  const auth = request.headers.get("Authorization") || "";
+  const isAdmin = !!env.UPLOAD_TOKEN && auth === "Bearer " + env.UPLOAD_TOKEN;
+  if (request.method === "POST" && url.pathname === "/api/requests") {
+    if (!ALLOWED_ORIGINS.has(request.headers.get("Origin") || "")) return json({ error: "Requests must come from the FlyPZ.fm listener page." }, 403, headers);
+    if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Use the listener request form." }, 415, headers);
+    let body; try { body = await request.json(); } catch { return json({ error: "Request could not be read." }, 400, headers); }
+    if (body.website) return json({ ok: true, message: "Thanks. Your request was received for review." }, 202, headers);
+    const name = cleanRequestText(body.name, 36);
+    const topic = cleanRequestText(body.topic, 100);
+    const message = cleanRequestText(body.message, 400);
+    const discord = cleanRequestText(body.discord, 48);
+    if (!name || !topic || !message) return json({ error: "Add your name, topic and message." }, 400, headers);
+    if (name.length < 2 || topic.length < 3 || message.length < 8) return json({ error: "Please add a little more detail before sending." }, 400, headers);
+    if (!await requestRateAllowed(request, env)) return json({ error: "Request limit reached. Please try again later." }, 429, headers);
+    const id = Date.now().toString(36) + "-" + crypto.randomUUID();
+    const record = { id, name, discord, topic, message, status: "pending", submittedAt: new Date().toISOString() };
+    await env.BUCKET.put("requests/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+    return json({ ok: true, message: "Your request is in the producer review queue." }, 201, headers);
+  }
+  if (url.pathname === "/api/requests" && request.method === "GET") {
+    if (!isAdmin) return json({ error: "Producer access required." }, 401, headers);
+    const listed = await env.BUCKET.list({ prefix: "requests/", limit: 100 });
+    const items = [];
+    for (const object of listed.objects) {
+      const stored = await env.BUCKET.get(object.key);
+      if (!stored) continue;
+      try { items.push(await stored.json()); } catch {}
+    }
+    items.sort((a,b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+    return json({ ok: true, requests: items, truncated: listed.truncated }, 200, headers);
+  }
+  const match = url.pathname.match(/^\/api\/requests\/([a-z0-9-]+)$/);
+  if (match && request.method === "PATCH") {
+    if (!isAdmin) return json({ error: "Producer access required." }, 401, headers);
+    let body; try { body = await request.json(); } catch { return json({ error: "Update could not be read." }, 400, headers); }
+    const status = ["pending", "approved", "declined", "read"].includes(body.status) ? body.status : null;
+    if (!status) return json({ error: "Choose a valid request status." }, 400, headers);
+    const key = "requests/" + match[1] + ".json";
+    const stored = await env.BUCKET.get(key);
+    if (!stored) return json({ error: "Request not found." }, 404, headers);
+    const record = await stored.json();
+    record.status = status;
+    record.reviewedAt = new Date().toISOString();
+    await env.BUCKET.put(key, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+    return json({ ok: true, request: record }, 200, headers);
+  }
+  if (url.pathname === "/api/rundown" && (request.method === "GET" || request.method === "PUT")) {
+    if (!isAdmin) return json({ error: "Producer access required." }, 401, headers);
+    const key = "producer/rundown.json";
+    if (request.method === "GET") {
+      const stored = await env.BUCKET.get(key);
+      if (!stored) return json({ ok: true, cues: [], updatedAt: null }, 200, headers);
+      try { const record = await stored.json(); return json({ ok: true, cues: Array.isArray(record.cues) ? record.cues.slice(0, 20) : [], updatedAt: record.updatedAt || null }, 200, headers); } catch { return json({ error: "Producer rundown data could not be read." }, 500, headers); }
+    }
+    if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Use a JSON rundown update." }, 415, headers);
+    let body; try { body = await request.json(); } catch { return json({ error: "Rundown update could not be read." }, 400, headers); }
+    if (!Array.isArray(body.cues) || body.cues.length > 20) return json({ error: "Rundown must contain no more than 20 cues." }, 400, headers);
+    const cues = body.cues.map(value => String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").replace(/[<>]/g, "").trim().slice(0, 110)).filter(Boolean);
+    const record = { cues, updatedAt: new Date().toISOString() };
+    await env.BUCKET.put(key, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+    return json({ ok: true, cues, updatedAt: record.updatedAt }, 200, headers);
+  }
+  return null;
 }
 function safeName(name) {
   const ext = (name.match(/\.[a-z0-9]{2,5}$/i) || [".mp3"])[0].toLowerCase();
@@ -57,6 +139,10 @@ export default {
     const url = new URL(request.url);
     const headers = cors(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (url.pathname === "/api/requests" || /^\/api\/requests\//.test(url.pathname) || url.pathname === "/api/rundown") {
+      const handled = await handleListenerRequest(request, env, url, headers);
+      if (handled) return handled;
+    }
     if (request.method === "GET" && url.pathname.startsWith("/audio/")) {
       let key;
       try { key = decodeURIComponent(url.pathname.slice(7)); } catch { return new Response("Not found", { status: 404, headers }); }
