@@ -35,7 +35,7 @@ const playerMatch = player.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!playerMatch) fail("canonical player module script is missing");
 if (!player.includes("fetch('./playlist.json'") || player.includes("const TRACKS=[")) fail("player must load the single canonical playlist.json");
 if (!player.includes("audio.onerror=")) fail("audio error recovery feedback is missing");
-if (!player.includes("flypz-radio-upload\\\\.dylan-hanigan1993\\\\.workers\\\\.dev")) fail("player must allow verified FlyPZ Worker audio URLs");
+if (!player.includes("flypz-radio-upload\\.dylan-hanigan1993\\.workers\\.dev")) fail("player must allow verified FlyPZ Worker audio URLs");
 checkScript(playerMatch[1], "player");
 const addMusic = read("radio/add-track.html");
 const addStart = addMusic.indexOf("<script>");
