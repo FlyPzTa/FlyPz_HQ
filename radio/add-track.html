@@ -145,7 +145,7 @@ $('migrateAll').onclick=async()=>{
     const data=await response.json().catch(()=>({error:'Worker returned an unreadable response.'}));
     if(!response.ok||!data.ok)throw new Error(data.error||'Migration failed.');
     if(data.migrated){succeeded+=(data.trackIds||[track.id]).length;if(data.warning)failures.push(data.warning)}
-    else if(data.alreadyMigrated)already++;
+    else if(data.alreadyMigrated){already++;if(data.warning)failures.push(data.warning)}
     $('migrationDetails').textContent='Completed '+(i+1)+'/'+pending.length+' · migrated '+succeeded+' · already moved '+already+' · errors '+failed;
    }catch(error){
     failed++;failures.push(track.id+' ('+track.title+'): '+(error.message||'unknown error'));
