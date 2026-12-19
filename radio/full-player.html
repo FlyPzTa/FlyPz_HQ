@@ -191,7 +191,7 @@ function stopShowVoices(){
 function speakShow(lines,onComplete){
   if(!('speechSynthesis'in window)||!lines?.length)return false;
   try{
-    stopShowVoices();const runId=showRunId;showBusy=true;duckedVolume=audio.volume;audio.volume=Math.min(duckedVolume,.10);
+    stopShowVoices();const runId=showRunId;showBusy=true;duckedVolume=audio.volume;audio.volume=Math.min(duckedVolume,.18);
     const queue=lines.slice();let n=0;
     $('djLine').textContent='ON AIR · '+queue[0].name+' IN THE MIX';
     const next=()=>{
@@ -201,7 +201,7 @@ function speakShow(lines,onComplete){
       const part=queue[n++];if(part.host==='moxie'?!moxieOn:!hypeOn)return next();
       const u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
       if(v)u.voice=v;
-      const delivery=voiceEnergy==='hype'?{moxie:[1.08,1.04],hype:[1.16,1.30]}:voiceEnergy==='late'?{moxie:[.94,.92],hype:[1.02,1.08]}:{moxie:[1.02,.98],hype:[1.09,1.18]};const settings=delivery[part.host==='hype'?'hype':'moxie'];u.rate=settings[0];u.pitch=settings[1];u.volume=1;
+      const delivery=voiceEnergy==='hype'?{moxie:[1.12,1.08],hype:[1.23,1.34]}:voiceEnergy==='late'?{moxie:[.96,.96],hype:[1.08,1.12]}:{moxie:[1.06,1.02],hype:[1.15,1.24]};const settings=delivery[part.host==='hype'?'hype':'moxie'];u.rate=settings[0];u.pitch=settings[1];u.volume=1;
       $('djLine').textContent=(part.host==='hype'?'HYPE WOMAN':'MOXIE')+' · '+part.text;
       u.onend=next;u.onerror=next;window.speechSynthesis.speak(u);
     };
@@ -303,6 +303,36 @@ const showSegments=[
   {host:'hype',name:'HYPE WOMAN',text:'Leave the excuses behind, take the energy with you, and make the next move unforgettable!'},
   {host:'moxie',name:'MOXIE',text:'That is the last word. Until the next cut, stay on the Flipside.'}
  ]}
+ ,
+ {name:'THE FLIPSIDE TAKEOVER',lines:[
+  {host:'hype',name:'HYPE WOMAN',text:'Ayo, Flipside family! Turn your attention back to the speakers because the energy in here is climbing! If you are driving, keep your eyes on the road. If you are creating, keep that idea alive!'},
+  {host:'moxie',name:'MOXIE',text:'That is a responsible disclaimer from the loudest person in the room. I am Moxie, keeping the show moving and the nonsense at a manageable level.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Manageable? Moxie, you just put a speed limit on fun! Somebody tell the crew we are wide awake on the Flipside!'}
+ ]},
+ {name:'THE ONE MORE ROUND CLUB',lines:[
+  {host:'moxie',name:'MOXIE',text:'Welcome to the One More Round Club. Membership is free. Leaving on time is apparently impossible. We respect the ambition, but please remember water exists.'},
+  {host:'hype',name:'HYPE WOMAN',text:'One more song, one more idea, one more chance to get it right! But do not let tomorrow catch you with zero sleep and a cold coffee!'},
+  {host:'moxie',name:'MOXIE',text:'That is the official club policy. Unofficially, we know you are already queuing up the next one.'}
+ ]},
+ {name:'THE AUX CORD CHALLENGE',lines:[
+  {host:'hype',name:'HYPE WOMAN',text:'You have the aux! No skipping after ten seconds. No apologizing for your taste. Stand behind your selection like you own the whole sound system!'},
+  {host:'moxie',name:'MOXIE',text:'I support musical freedom. I also reserve the right to raise one eyebrow and ask what exactly happened to your algorithm.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Drop your pick in the chat or send us a request. The people deserve to hear what you are bringing to the party!'}
+ ]},
+ {name:'THE GOOD ENERGY CHECK',lines:[
+  {host:'moxie',name:'MOXIE',text:'Pause for the good energy check. Who made your day easier? Who showed up when it counted? Give somebody their flowers while they can still hear you say it.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Tag your day-one, shout out your crew, and send some love across the room! We build louder when we build together!'},
+  {host:'moxie',name:'MOXIE',text:'That is community. Not a follower count. Not a number on a screen. People showing up for people.'}
+ ]},
+ {name:'THE BEAT SWITCH',lines:[
+  {host:'moxie',name:'MOXIE',text:'All right, let us change the temperature. New track, fresh pocket, different flavor. Give this one a moment before you decide where it belongs.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Catch that first bounce! Let the rhythm find your shoulders. Flipside family, we are switching gears without touching the brakes!'}
+ ]},
+ {name:'THE MAIN CHARACTER MOMENT',lines:[
+  {host:'hype',name:'HYPE WOMAN',text:'This is your main character moment! Not tomorrow, not when everything is perfect. Right now. Take that little win, own that progress, and make the next move count!'},
+  {host:'moxie',name:'MOXIE',text:'A rare motivational speech with no invoice attached. Screenshot the feeling, not your bank balance.'},
+  {host:'hype',name:'HYPE WOMAN',text:'Moxie! Let them have their moment! Flipside family, you are doing better than you think. Keep going!'}
+ ]}
 ];
 
 function stationDrop(track){
@@ -394,7 +424,7 @@ function scratch(){
     $('djLine').textContent='DJ TRANSITION · VINYL SCRATCH';
   }catch(e){}
 }
-function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused||!autoDjOn)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment&&!recentShowSegments.includes(i));const pick=pool[Math.floor(Math.random()*pool.length)]??0;lastShowSegment=pick;recentShowSegments.push(pick);if(recentShowSegments.length>3)recentShowSegments.shift();const item=showSegments[pick];const segment=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy){$('djLine').textContent='SEGMENT · '+item.name;speakShow(segment)}scheduleShowClock()},120000+Math.random()*60000)}
+function scheduleShowClock(){if(showTimer)clearTimeout(showTimer);if(audio.paused||!autoDjOn)return;showTimer=setTimeout(()=>{if(audio.paused)return;if(showBusy){scheduleShowClock();return}const pool=showSegments.map((_,i)=>i).filter(i=>i!==lastShowSegment&&!recentShowSegments.includes(i));const pick=pool[Math.floor(Math.random()*pool.length)]??0;lastShowSegment=pick;recentShowSegments.push(pick);if(recentShowSegments.length>3)recentShowSegments.shift();const item=showSegments[pick];const segment=item.lines.filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(segment.length&&!showBusy){$('djLine').textContent='SEGMENT · '+item.name;speakShow(segment)}scheduleShowClock()},95000+Math.random()*65000)}
 function scheduleScratch(){if(scratchTimer)clearTimeout(scratchTimer);if(audio.paused||!scratchOn)return;scratchTimer=setTimeout(()=>{scratch();scheduleScratch()},105000+Math.random()*60000)}
 function runNextSegment(){
   if(audio.paused){$('djLine').textContent='START RADIO BEFORE RUNNING A LIVE SEGMENT';return}
@@ -420,7 +450,7 @@ function runTrackIntro(){
   if(audio.paused||current<0){$('djLine').textContent='START RADIO AND SELECT A TRACK FIRST';return}
   if(showBusy){$('djLine').textContent='CURRENT SEGMENT IS STILL ON AIR';return}
   const track=TRACKS[current],lines=[
-    {host:'moxie',name:'MOXIE',text:'Track file. '+track.title+', by '+track.artist+'. Keep your ears open and your expectations high.'},
+    {host:'moxie',name:'MOXIE',text:'Coming up in the rotation, '+track.title+' from '+track.artist+'. Stay right here, because the Flipside does not do background noise. We set the mood, then let the music take the wheel.'},
     {host:'hype',name:'HYPE WOMAN',text:'That is the next sound in the Flipside rotation! Let it hit!'}
   ].filter(p=>p.host==='moxie'?moxieOn:hypeOn);
   if(lines.length)speakShow(lines);
@@ -428,7 +458,7 @@ function runTrackIntro(){
 function initDjControls(){
   const populateVoices=()=>{const voices=window.speechSynthesis?.getVoices?.()||[];for(const [id,preferred] of [['moxieVoice',moxieVoiceName],['hypeVoice',hypeVoiceName]]){const select=$(id),current=preferred;select.innerHTML='<option value="">AUTO · RECOMMENDED</option>'+voices.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');select.value=voices.some(v=>v.name===current)?current:''}};
   populateVoices();if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=populateVoices;
-  $('moxieVoice').onchange=e=>{moxieVoiceName=e.target.value;saveDjPrefs()};$('hypeVoice').onchange=e=>{hypeVoiceName=e.target.value;saveDjPrefs()};$('voiceEnergy').value=voiceEnergy;$('voiceEnergy').onchange=e=>{voiceEnergy=e.target.value;saveDjPrefs();$('djLine').textContent='VOICE DELIVERY · '+e.target.options[e.target.selectedIndex].text+' · READY'};
+  $('moxieVoice').onchange=e=>{moxieVoiceName=e.target.value;saveDjPrefs()};$('hypeVoice').onchange=e=>{hypeVoiceName=e.target.value;saveDjPrefs()};$('voiceEnergy').value=voiceEnergy;$('voiceEnergy').onchange=e=>{voiceEnergy=e.target.value;saveDjPrefs();$('djLine').textContent='VOICE DELIVERY · '+e.target.options[e.target.selectedIndex].text+' · MIC CHECK COMPLETE'};
   $('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);
   $('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);
   $('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);
