@@ -41,6 +41,7 @@ if (!player.includes("fetch('./playlist.json'") || player.includes("const TRACKS
 if (!player.includes("audio.onerror=")) fail("audio error recovery feedback is missing");
 if (!player.includes("flypz-radio-upload\\.dylan-hanigan1993\\.workers\\.dev")) fail("player must allow verified FlyPZ Worker audio URLs");
 if (!player.includes("navigator.mediaSession") || !player.includes("prefers-reduced-motion")) fail("player media controls or reduced-motion support is missing");
+if (!player.includes("if(playing&&!document.hidden&&!reducedMotion.matches)eqFrame=requestAnimationFrame(drawEq)") || player.includes("spectrumData.slice(0,12).reduce")) fail("EQ must sleep while stopped and reuse one low-frequency analysis per frame");
 if (!player.includes("voiceEnergy") || !player.includes("THE CROWD CHECK-IN") || !player.includes("./call-in.html")) fail("energetic DJ delivery or audience participation features are missing");
 checkScript(playerMatch[1], "player");
 const addMusic = read("radio/add-track.html");
