@@ -188,8 +188,8 @@ function stopShowVoices(){
   showBusy=false;
   if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}
 }
-function speakShow(lines){
-  if(!('speechSynthesis'in window)||!lines?.length)return;
+function speakShow(lines,onComplete){
+  if(!('speechSynthesis'in window)||!lines?.length)return false;
   try{
     stopShowVoices();const runId=showRunId;showBusy=true;duckedVolume=audio.volume;audio.volume=Math.min(duckedVolume,.10);
     const queue=lines.slice();let n=0;
@@ -197,7 +197,7 @@ function speakShow(lines){
     const next=()=>{
       if(runId!==showRunId)return;
       if(audio.paused){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}return}
-      if(n>=queue.length){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}return}
+      if(n>=queue.length){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}if(typeof onComplete==='function')onComplete();return}
       const part=queue[n++];if(part.host==='moxie'?!moxieOn:!hypeOn)return next();
       const u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
       if(v)u.voice=v;
@@ -206,7 +206,8 @@ function speakShow(lines){
       u.onend=next;u.onerror=next;window.speechSynthesis.speak(u);
     };
     next();
-  }catch(e){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}$('djLine').textContent='ON-AIR VOICE UNAVAILABLE · MUSIC CONTINUES'}
+    return true;
+  }catch(e){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}$('djLine').textContent='ON-AIR VOICE UNAVAILABLE · MUSIC CONTINUES';return false}
 }
 function speakDrop(line,female=false){if(audio.paused){$('djLine').textContent='START RADIO TO TEST THE ON-AIR VOICES';return}speakShow([{host:female?'hype':'moxie',name:female?'HYPE WOMAN':'MOXIE',text:line}])}
 const showSegments=[
@@ -363,7 +364,7 @@ function loadDedications(){try{const q=JSON.parse(localStorage.getItem('flypz_de
 function saveDedications(){try{localStorage.setItem('flypz_dedications',JSON.stringify(dedicationQueue))}catch{$('dedicationHint').textContent='LOCAL STORAGE UNAVAILABLE · QUEUE MAY NOT PERSIST'}}
 function renderDedications(){const count=dedicationQueue.length;$('dedicationCount').textContent=count+' IN QUEUE';$('dedicationPreview').textContent=count?dedicationQueue.slice(0,3).map((q,i)=>(i+1)+'. '+q.name+' — '+q.track+(q.note?' · “'+q.note+'”':'')).join('\n')+(count>3?'\n+'+(count-3)+' MORE REQUESTS':''):'THE QUEUE IS CLEAR'}
 function addDedication(){const name=$('dedicationName').value.trim().replace(/\s+/g,' ').slice(0,36),track=$('dedicationTrack').value.trim().replace(/\s+/g,' ').slice(0,64),note=$('dedicationNote').value.trim().replace(/\s+/g,' ').slice(0,100);if(!name||!track){$('dedicationHint').textContent='ADD A NAME AND TRACK BEFORE QUEUING';return}if(dedicationQueue.length>=12){$('dedicationHint').textContent='QUEUE FULL · READ OR CLEAR A REQUEST FIRST';return}dedicationQueue.push({name,track,note});saveDedications();renderDedications();$('dedicationName').value='';$('dedicationTrack').value='';$('dedicationNote').value='';$('dedicationHint').textContent='REQUEST ADDED · '+name+' / '+track}
-function readDedication(){if(audio.paused){$('dedicationHint').textContent='START RADIO BEFORE READING A DEDICATION';return}if(showBusy){$('dedicationHint').textContent='THE CURRENT MIC BREAK IS STILL ON AIR';return}if(!dedicationQueue.length){$('dedicationHint').textContent='NO REQUESTS WAITING IN THE QUEUE';return}const q=dedicationQueue[0],lines=[{host:'moxie',name:'MOXIE',text:'A Flipside dedication is coming through from '+q.name+'. The requested track is '+q.track+'. '+(q.note?'And this message is for you: '+q.note+'. ':'')+'Thanks for being part of FlyPZ FM.'},{host:'hype',name:'HYPE WOMAN',text:'Make some noise for '+q.name+'! '+q.track+' is the request, and this one is dedicated to the whole crew!'}].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(!lines.length){$('dedicationHint').textContent='TURN ON MOXIE OR HYPE WOMAN FIRST';return}dedicationQueue.shift();saveDedications();renderDedications();$('dedicationHint').textContent='NOW READING · '+q.name+' / '+q.track;speakShow(lines)}
+function readDedication(){if(audio.paused){$('dedicationHint').textContent='START RADIO BEFORE READING A DEDICATION';return}if(showBusy){$('dedicationHint').textContent='THE CURRENT MIC BREAK IS STILL ON AIR';return}if(!dedicationQueue.length){$('dedicationHint').textContent='NO REQUESTS WAITING IN THE QUEUE';return}const q=dedicationQueue[0],lines=[{host:'moxie',name:'MOXIE',text:'A Flipside dedication is coming through from '+q.name+'. The requested track is '+q.track+'. '+(q.note?'And this message is for you: '+q.note+'. ':'')+'Thanks for being part of FlyPZ FM.'},{host:'hype',name:'HYPE WOMAN',text:'Make some noise for '+q.name+'! '+q.track+' is the request, and this one is dedicated to the whole crew!'}].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(!lines.length){$('dedicationHint').textContent='TURN ON MOXIE OR HYPE WOMAN FIRST';return}$('dedicationHint').textContent='NOW READING · '+q.name+' / '+q.track;const started=speakShow(lines,()=>{if(dedicationQueue[0]===q){dedicationQueue.shift();saveDedications();renderDedications()}$('dedicationHint').textContent='DEDICATION READ · '+q.name+' / '+q.track});if(!started)$('dedicationHint').textContent='VOICE UNAVAILABLE · REQUEST KEPT IN QUEUE'}
 function clearDedications(){dedicationQueue=[];saveDedications();renderDedications();$('dedicationHint').textContent='DEDICATION QUEUE CLEARED'}
 function syncAutoDjButton(){const b=$('autoDjToggle');b.textContent='🤖 AUTO DJ · '+(autoDjOn?'ON':'OFF');b.classList.toggle('selected',autoDjOn);b.setAttribute('aria-pressed',String(autoDjOn))}
 function toggleAutoDj(){autoDjOn=!autoDjOn;if(!autoDjOn&&showTimer){clearTimeout(showTimer);showTimer=null}saveDjPrefs();syncAutoDjButton();$('djLine').textContent=autoDjOn?'AUTO DJ ENABLED · ROTATING SEGMENTS RESUME':'AUTO DJ PAUSED · MANUAL BOOTH CONTROLS READY';if(autoDjOn&&!audio.paused)scheduleShowClock()}
