@@ -52,6 +52,9 @@ if (!addMusic.includes("https://flypz-radio-upload.dylan-hanigan1993.workers.dev
 if (addScript.includes("localStorage.setItem('flypz_radio_upload_token'")) fail("upload password must never be persisted in browser storage");
 checkScript(addScript, "add-music");
 const worker = read("cloudflare/flypz-radio-upload-worker.js");
+const workerMirror = read("cloudflare/flypz-radio-upload/worker.js");
+if (workerMirror !== worker) fail("the Worker source mirror has drifted from the canonical deploy source");
+if (!worker.includes('url.pathname === "/api/rundown"') || !worker.includes('request.method === "PUT"')) fail("shared Producer Rundown cloud sync is missing");
 if (!worker.includes('url.pathname !== "/api/upload"') || !worker.includes('env.BUCKET.put') || !worker.includes("appendToPlaylist")) fail("secure R2 upload Worker is incomplete");
 if (worker.includes('url.pathname === "/api/migrate"') || worker.includes("migrateLegacyTrack") || worker.includes("/api/migrate-batch")) fail("temporary migration endpoints must remain removed from the production Worker");
 if (!worker.includes("FixedLengthStream") || !worker.includes("R2 upload verification failed.") || !worker.includes("await env.BUCKET.head(key)")) fail("R2 upload integrity verification is missing");
