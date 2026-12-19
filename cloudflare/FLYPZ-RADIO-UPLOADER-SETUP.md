@@ -18,7 +18,7 @@ This Worker keeps the R2 bucket private while serving audio through the Worker a
 
 ## Existing library migration status
 
-The current published playlist contains 63 entries, and all 63 still reference legacy Base44 media URLs. The direct uploader is configured for new tracks, but the existing audio files have not yet been copied into private R2. Migrate the original audio files only after the source archive is available; upload and verify each file before changing its playlist URL or removing any legacy reference. Do not delete the original Base44 media during migration. The prepared source inventory identified 70 archive files with 63 unique tracks after exact-duplicate filtering.
+The current published playlist contains 64 entries: 63 legacy Base44 media URLs and one verified Cloudflare Worker/R2 audio URL (the GOONS upload). The retained GOONS file is stored in the private `flypz-radio` bucket; the accidental duplicate upload object was deleted and verified absent. The existing 63 legacy tracks have not yet been copied into private R2. The earlier source inventory identified 70 archive files with 63 unique tracks after exact-duplicate filtering, but that archive is not currently available among the files accessible in this workspace. Resume migration only when the original archive or source audio files are available: copy each file to R2, verify its size and playback response, then update its playlist URL. Do not remove any legacy Base44 URL until its R2 replacement is verified.
 
 ## Daily use
 
