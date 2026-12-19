@@ -19,12 +19,15 @@ try { tracks = JSON.parse(read("radio/playlist.json")); }
 catch (error) { fail("playlist.json is not valid JSON: " + error.message); }
 if (!Array.isArray(tracks) || tracks.length === 0) fail("playlist must be a non-empty array");
 const ids = new Set();
+const mediaUrls = new Set();
 for (const [index, track] of tracks.entries()) {
   if (!track || typeof track.id !== "string" || !track.id.trim()) fail("track " + (index + 1) + " has no stable id");
   if (ids.has(track.id)) fail("duplicate track id: " + track.id);
   ids.add(track.id);
   if (!track.title || !track.artist || !Number.isInteger(Number(track.duration)) || Number(track.duration) <= 0) fail("track " + (index + 1) + " has invalid metadata");
   let mediaUrl; try { mediaUrl = new URL(track.url); } catch { fail("track " + (index + 1) + " has an invalid media URL"); }
+  if (mediaUrls.has(track.url)) fail("duplicate media URL: " + track.url);
+  mediaUrls.add(track.url);
   const base44Media = mediaUrl.hostname === "media.base44.com" && mediaUrl.pathname.startsWith("/files/public/6b116ce826f34796764ed020/");
   const cloudflareR2 = /^[a-z0-9-]+\.r2\.dev$/i.test(mediaUrl.hostname);
   const flypzWorkerAudio = mediaUrl.hostname.endsWith(".workers.dev") && mediaUrl.pathname.startsWith("/audio/tracks/");
