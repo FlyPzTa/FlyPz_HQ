@@ -37,6 +37,7 @@ if (!player.includes("fetch('./playlist.json'") || player.includes("const TRACKS
 if (!player.includes("audio.onerror=")) fail("audio error recovery feedback is missing");
 if (!player.includes("flypz-radio-upload\\.dylan-hanigan1993\\.workers\\.dev")) fail("player must allow verified FlyPZ Worker audio URLs");
 if (!player.includes("navigator.mediaSession") || !player.includes("prefers-reduced-motion")) fail("player media controls or reduced-motion support is missing");
+if (!player.includes("voiceEnergy") || !player.includes("THE CROWD CHECK-IN") || !player.includes("./call-in.html")) fail("energetic DJ delivery or audience participation features are missing");
 checkScript(playerMatch[1], "player");
 const addMusic = read("radio/add-track.html");
 const addStart = addMusic.indexOf("<script>");
@@ -49,8 +50,9 @@ if (addScript.includes("localStorage.setItem('flypz_radio_upload_token'")) fail(
 checkScript(addScript, "add-music");
 const worker = read("cloudflare/flypz-radio-upload-worker.js");
 if (!worker.includes('url.pathname !== "/api/upload"') || !worker.includes('env.BUCKET.put') || !worker.includes("appendToPlaylist")) fail("secure R2 upload Worker is incomplete");
-if (!worker.includes('url.pathname === "/api/migrate"') || !worker.includes("migrateLegacyTrack") || !worker.includes("R2 verification failed")) fail("protected legacy audio migration Worker is incomplete");
-if (!worker.includes("Repair FlyPZ.fm Pages playlist mirror from canonical main")) fail("migration must be able to repair a stale Pages playlist mirror");
+if (worker.includes('url.pathname === "/api/migrate"') || worker.includes("migrateLegacyTrack") || worker.includes("/api/migrate-batch")) fail("temporary migration endpoints must remain removed from the production Worker");
+if (!worker.includes("FixedLengthStream") || !worker.includes("R2 upload verification failed.") || !worker.includes("await env.BUCKET.head(key)")) fail("R2 upload integrity verification is missing");
+if (!worker.includes('branch: "flypzmusic-radio-player"')) fail("new uploads must sync the published Pages playlist mirror");
 if (!worker.includes("env.UPLOAD_TOKEN") || !worker.includes("env.GITHUB_TOKEN")) fail("Worker must read upload and GitHub credentials from encrypted runtime secrets");
 if (!worker.includes('!key.startsWith("tracks/")')) fail("audio route must only expose the tracks object prefix");
 if (!worker.includes('const ALLOWED_ORIGINS = new Set(["https://flypzta.github.io"])')) fail("Worker browser origin allowlist changed unexpectedly");
