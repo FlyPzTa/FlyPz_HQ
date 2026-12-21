@@ -83,7 +83,7 @@ function missingRequirements(){
  const duration=Number($('duration').value);
  if(!Number.isInteger(duration)||duration<1)missing.push('enter a valid duration in seconds');
  let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{}
- if(!endpoint||endpoint.protocol!=='https:')missing.push('enter a valid HTTPS Cloudflare Worker URL');
+ if(!endpoint||endpoint.origin!=='https://flypz-radio-upload.dylan-hanigan1993.workers.dev')missing.push('use the official FlyPZ.fm upload Worker address');
  if(!$('token').value.trim())missing.push('enter the private upload password');
  return missing;
 }
@@ -98,12 +98,12 @@ input.addEventListener('change',()=>stage(input.files?.[0]));
 ['dragleave','drop'].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.remove('drag')}));
 zone.addEventListener('drop',e=>stage(e.dataTransfer?.files?.[0]));
 ['title','artist','duration','workerUrl','token'].forEach(id=>$(id).addEventListener('input',refreshButton));
-$('saveConnection').onclick=()=>{let u;try{u=new URL($('workerUrl').value.trim())}catch{}if(!u||u.protocol!=='https:'){$('connectionStatus').textContent='Enter a valid HTTPS Worker URL.';return}localStorage.setItem('flypz_radio_worker_url',u.origin);$('workerUrl').value=u.origin;$('connectionStatus').textContent='Worker address saved on this device. Upload password is not stored.';refreshButton()};
+$('saveConnection').onclick=()=>{let u;try{u=new URL($('workerUrl').value.trim())}catch{}if(!u||u.origin!=='https://flypz-radio-upload.dylan-hanigan1993.workers.dev'){$('connectionStatus').textContent='Use the official FlyPZ.fm upload Worker address.';return}localStorage.setItem('flypz_radio_worker_url',u.origin);$('workerUrl').value=u.origin;$('connectionStatus').textContent='Worker address saved on this device. Upload password is not stored.';refreshButton()};
 $('upload').onclick=async()=>{
  if(busy)return;
  const missing=missingRequirements();
  if(missing.length){$('status').textContent='Cannot upload yet. Please: '+missing.join(' · ')+'.';return}
- let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{$('status').textContent='Enter a valid HTTPS Cloudflare Worker URL.';return}
+ let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{$('status').textContent='Use the official FlyPZ.fm upload Worker address.';return}if(endpoint.origin!=='https://flypz-radio-upload.dylan-hanigan1993.workers.dev'){$('status').textContent='Upload blocked: use the official FlyPZ.fm Worker address.';return}
  busy=true;refreshButton();$('status').textContent='Uploading audio and adding it to the official station library…';$('result').textContent='';
  const form=new FormData();form.append('file',stagedFile,stagedFile.name);form.append('title',$('title').value.trim());form.append('artist',$('artist').value.trim());form.append('duration',$('duration').value);
  try{
