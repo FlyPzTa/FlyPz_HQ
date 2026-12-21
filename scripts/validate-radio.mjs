@@ -52,6 +52,7 @@ if (addStart < 0 || addEnd < 0) fail("music helper script is missing");
 const addScript = addMusic.slice(addStart + 8, addEnd);
 if (!addMusic.includes("UPLOAD + ADD TO RADIO") || !addScript.includes("api/upload") || !addScript.includes("flypz_radio_worker_url")) fail("music helper direct upload workflow is missing");
 if (!addMusic.includes("https://flypz-radio-upload.dylan-hanigan1993.workers.dev")) fail("production upload Worker address is not preconfigured");
+if (!addScript.includes("endpoint.origin!=='https://flypz-radio-upload.dylan-hanigan1993.workers.dev'") || !addScript.includes("u.origin!=='https://flypz-radio-upload.dylan-hanigan1993.workers.dev'")) fail("uploader must never send the private upload token to an unapproved Worker origin");
 if (addScript.includes("localStorage.setItem('flypz_radio_upload_token'")) fail("upload password must never be persisted in browser storage");
 checkScript(addScript, "add-music");
 const workerConfig = read("cloudflare/flypz-radio-upload-wrangler.toml");
