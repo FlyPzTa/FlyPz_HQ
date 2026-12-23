@@ -195,9 +195,18 @@ const hypeLines=[
 function chooseVoice(female){
   const voices=window.speechSynthesis?.getVoices?.()||[];
   const preferred=female?hypeVoiceName:moxieVoiceName;if(preferred){const selected=voices.find(v=>v.name===preferred);if(selected)return selected}
-  const femalePattern=/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa|michelle|sara/i,malePattern=/david|mark|guy|daniel|alex|tom|ryan|george|james|christopher/i;
-  const scored=voices.map(v=>{const name=(v.name+' '+v.voiceURI).toLowerCase(),isFemale=femalePattern.test(name),isMale=malePattern.test(name),english=/^en([-_]|$)/i.test(v.lang||'');return {v,score:(female?(isFemale?8:isMale?-3:0):(isMale?8:isFemale?-3:0))+(english?3:0)+(v.default?1:0)}});
+  const femalePattern=/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa|michelle|sara/i,malePattern=/david|mark|guy|daniel|alex|tom|ryan|george|james|christopher|andrew|brian|eric|matthew/i;
+  const naturalPattern=/natural|neural|online|premium|enhanced|studio|google us english/i,roboticPattern=/compact|espeak|festival|robot|synthetic/i;
+  const scored=voices.map(v=>{const name=(v.name+' '+v.voiceURI).toLowerCase(),isFemale=femalePattern.test(name),isMale=malePattern.test(name),english=/^en([-_]|$)/i.test(v.lang||''),natural=naturalPattern.test(name),robotic=roboticPattern.test(name);return {v,score:(female?(isFemale?8:isMale?-5:0):(isMale?8:isFemale?-5:0))+(english?4:-2)+(natural?10:0)+(robotic?-12:0)+(v.default?1:0)}});
   return scored.sort((a,b)=>b.score-a.score)[0]?.v||null;
+}
+function spokenBrandText(value){
+  return String(value??'')
+    .replace(/\bFlyPzyde\b/gi,'Flip-side')
+    .replace(/\bFly\s+P\s+Z\s+dot\s+F\s+M\b/gi,'Flips dot F M')
+    .replace(/\bFlyPZ\s*\\.?\s*F\s*M\b/gi,'Flips dot F M')
+    .replace(/\bFly\s+P\s+Z\b/gi,'Flips')
+    .replace(/\bFlyPZ\b/gi,'Flips');
 }
 function stopShowVoices(){
   showRunId++;
@@ -217,9 +226,9 @@ function speakShow(lines,onComplete){
       if(n>=queue.length){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}if(typeof onComplete==='function')onComplete();return}
       const part=queue[n++];if(part.host==='moxie'?!moxieOn:!hypeOn)return next();
       const hostChanged=previousHost!==null&&previousHost!==part.host;previousHost=part.host;
-      const u=new SpeechSynthesisUtterance(part.text),v=chooseVoice(part.host==='hype');
+      const u=new SpeechSynthesisUtterance(spokenBrandText(part.text)),v=chooseVoice(part.host==='hype');
       if(v)u.voice=v;
-      const delivery=voiceEnergy==='hype'?{moxie:[1.12,1.08],hype:[1.23,1.34]}:voiceEnergy==='late'?{moxie:[.96,.96],hype:[1.08,1.12]}:{moxie:[1.06,1.02],hype:[1.15,1.24]};const settings=delivery[part.host==='hype'?'hype':'moxie'];u.rate=settings[0];u.pitch=settings[1];u.volume=1;
+      const delivery=voiceEnergy==='hype'?{moxie:[1.10,1.0],hype:[1.16,1.12]}:voiceEnergy==='late'?{moxie:[.96,.98],hype:[1.04,1.04]}:{moxie:[1.04,1.0],hype:[1.10,1.08]};const settings=delivery[part.host==='hype'?'hype':'moxie'];u.rate=settings[0];u.pitch=settings[1];u.volume=1;
       $('djLine').textContent=(part.host==='hype'?'HYPE WOMAN':'MOXIE')+' · '+part.text;
       const breath=hostChanged?460:260;u.onend=()=>setTimeout(next,breath);u.onerror=()=>setTimeout(next,180);window.speechSynthesis.speak(u);
     };
