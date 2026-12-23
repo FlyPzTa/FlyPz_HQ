@@ -162,8 +162,8 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');window
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
 let autoDjOn=true,moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',voiceEnergy='hype',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,showRunId=0,duckedVolume=null,lastShowSegment=-1,recentShowSegments=[],showOpened=false;
-try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs')||'{}');if(typeof p.autoDj==='boolean')autoDjOn=p.autoDj;if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(typeof p.moxieVoice==='string')moxieVoiceName=p.moxieVoice;if(typeof p.hypeVoice==='string')hypeVoiceName=p.hypeVoice;if(['hype','balanced','late'].includes(p.voiceEnergy))voiceEnergy=p.voiceEnergy;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
-function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs',JSON.stringify({autoDj:autoDjOn,moxie:moxieOn,hype:hypeOn,scratch:scratchOn,moxieVoice:moxieVoiceName,hypeVoice:hypeVoiceName,voiceEnergy,volume:showBusy&&duckedVolume!==null?duckedVolume:audio.volume}))}catch{}}
+try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs_v2')||'{}');if(typeof p.autoDj==='boolean')autoDjOn=p.autoDj;if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(typeof p.moxieVoice==='string')moxieVoiceName=p.moxieVoice;if(typeof p.hypeVoice==='string')hypeVoiceName=p.hypeVoice;if(['hype','balanced','late'].includes(p.voiceEnergy))voiceEnergy=p.voiceEnergy;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
+function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs_v2',JSON.stringify({autoDj:autoDjOn,moxie:moxieOn,hype:hypeOn,scratch:scratchOn,moxieVoice:moxieVoiceName,hypeVoice:hypeVoiceName,voiceEnergy,volume:showBusy&&duckedVolume!==null?duckedVolume:audio.volume}))}catch{}}
 const djLines=[
   "You're locked into Fly P Z dot F M. I'm Moxie. Keep your hands inside the ride and your expectations low.",
   "Moxie on the mic. The playlist has better aim than half the lobby.",
@@ -236,7 +236,7 @@ function speakShow(lines,onComplete){
     return true;
   }catch(e){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}$('djLine').textContent='ON-AIR VOICE UNAVAILABLE · MUSIC CONTINUES';return false}
 }
-function speakDrop(line,female=false){if(audio.paused){$('djLine').textContent='START RADIO TO TEST THE ON-AIR VOICES';return}speakShow([{host:female?'hype':'moxie',name:female?'MOXIE':'DJ FLIP',text:line}])}
+function speakDrop(line,female=false){if(audio.paused){$('djLine').textContent='START RADIO TO TEST THE ON-AIR VOICES';return}speakShow([{host:female?'moxie':'hype',name:female?'MOXIE':'DJ FLIP',text:line}])}
 const showSegments=[
  {name:'THE FLIPSIDE CHECK',lines:[
   {host:'moxie',name:'MOXIE',text:'Quick temperature check. If your day had a soundtrack, would it be a victory lap, a villain origin story, or a very expensive lesson?'},
@@ -506,7 +506,7 @@ function initDjControls(){
   $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='DJ FLIP '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
   $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);if(scratchOn)scheduleScratch();else if(scratchTimer)clearTimeout(scratchTimer);saveDjPrefs()};
   const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('I am Moxie! Your hype woman on the Flipside. Turn it up and stay with me!',true);$('moxieBtn').after(testM);
-  const testH=document.createElement('button');testH.textContent='TEST DJ FLIP';testH.onclick=()=>speakDrop('Everybody make some noise! This is FlyPZ FM! Turn it all the way up!',true);$('hypeBtn').after(testH);
+  const testH=document.createElement('button');testH.textContent='TEST DJ FLIP';testH.onclick=()=>speakDrop('DJ Flip checking in! I am your male co-host on FlyPZ FM! Turn it all the way up!',false);$('hypeBtn').after(testH);
 }
 
 function setState(on){started=on;if(on)runEq();else pauseEq();$('statusDot').classList.toggle('active',on);$('miniDot').classList.toggle('active',on);$('statusText').textContent=on?'PLAYER PLAYING · READY FOR LIGHTSTREAM':'PLAYER STOPPED · START WHEN READY';$('statePill').textContent=on?'● PLAYING':'● STANDBY';$('statePill').style.color=on?'var(--green)':'var(--muted)';}
