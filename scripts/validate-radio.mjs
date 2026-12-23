@@ -46,6 +46,9 @@ if (!player.includes("body:not(.is-playing)::before") || !player.includes("body:
 if (!player.includes("voiceEnergy") || !player.includes("THE CROWD CHECK-IN") || !player.includes("./call-in.html")) fail("energetic DJ delivery or audience participation features are missing");
 if (!player.includes("function spokenBrandText(value)") || !player.includes(".replace(/\\bFlyPzyde\\b/gi,'Flip-side')") || !player.includes(".replace(/\\bFlyPZ\\b/gi,'Flips')") || !player.includes("spokenBrandText(part.text)")) fail("spoken FlyPZ and FlyPzyde pronunciation corrections are missing");
 if (!player.includes("naturalPattern=/natural|neural|online|premium|enhanced|studio|google us english/i") || !player.includes("roboticPattern=/compact|espeak|festival|robot|synthetic/i")) fail("natural DJ voice prioritization is missing");
+if (player.includes("HYPE WOMAN") || !player.includes("MOXIE · FEMALE HYPE HOST") || !player.includes("DJ FLIP · MALE CO-HOST")) fail("DJ identity labels must identify Moxie as the female hype host and DJ Flip as the male co-host");
+if (!player.includes("const preferred=female?moxieVoiceName:hypeVoiceName") || !player.includes("chooseVoice(part.host==='moxie')") || !player.includes("host:female?'moxie':'hype'")) fail("Moxie female and DJ Flip male voice routing is incorrect");
+if (!player.includes("flypz_dj_prefs_v2") || !player.includes("TEST DJ FLIP")) fail("DJ voice preference migration or male host test is missing");
 checkScript(playerMatch[1], "player");
 const addMusic = read("radio/add-track.html");
 const addStart = addMusic.indexOf("<script>");
