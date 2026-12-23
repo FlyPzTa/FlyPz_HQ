@@ -376,7 +376,7 @@ function stationDrop(track){
     if(!showOpened){
       showOpened=true;
       if(moxieOn)parts.push({host:'moxie',name:'MOXIE',text:'You have crossed over. This is FlyPZ FM, THE FLIPSIDE. Independent sound, unpredictable energy, and absolutely no background-radio behavior. I am Moxie.'});
-      if(hypeOn)parts.push({host:'hype',name:'DJ FLIP',text:'And I'm DJ Flip! We are not here to fill the silence. We are here to make the speakers remember us!'});
+      if(hypeOn)parts.push({host:'hype',name:'DJ FLIP',text:'And I am DJ Flip! We are not here to fill the silence. We are here to make the speakers remember us!'});
     }
     if(moxieOn)parts.push({host:'moxie',name:'MOXIE',text:'In the rotation now: '+title+' by '+artist+'. Let the record speak.'});
     if(hypeOn&&dropCount%8===0)parts.push({host:'hype',name:'DJ FLIP',text:hypeLines[Math.floor(Math.random()*hypeLines.length)]});
