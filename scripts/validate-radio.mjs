@@ -49,6 +49,7 @@ if (!player.includes("naturalPattern=/natural|neural|online|premium|enhanced|stu
 if (player.includes("HYPE WOMAN") || !player.includes("MOXIE · FEMALE HYPE HOST") || !player.includes("DJ FLIP · MALE CO-HOST")) fail("DJ identity labels must identify Moxie as the female hype host and DJ Flip as the male co-host");
 if (!player.includes("const preferred=female?moxieVoiceName:hypeVoiceName") || !player.includes("chooseVoice(part.host==='moxie')") || !player.includes("host:female?'moxie':'hype'")) fail("Moxie female and DJ Flip male voice routing is incorrect");
 if (!player.includes("flypz_dj_prefs_v2") || !player.includes("TEST DJ FLIP")) fail("DJ voice preference migration or male host test is missing");
+if (!player.includes("And I am DJ Flip!") || !player.includes("Your hype woman on the Flipside")) fail("DJ introductions must identify Moxie as the female hype host and DJ Flip as the male co-host");
 checkScript(playerMatch[1], "player");
 const addMusic = read("radio/add-track.html");
 const addStart = addMusic.indexOf("<script>");
