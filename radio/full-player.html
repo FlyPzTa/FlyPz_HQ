@@ -140,8 +140,8 @@ body.is-playing .art,
 body.is-playing .eq-leds i,
 body.is-playing .now::before{animation-play-state:running!important}
 </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="mark">FZ</div><div><b>FlyPZ.fm</b><small>THE FLIPSIDE · RADIO SHOW</small></div></div><div class="live" id="statePill">● STANDBY</div></header>
-<section class="hero"><div class="panel station"><div class="eyebrow">MOXIE + THE HYPE WOMAN · ON AIR</div><h1>THE SOUND<br>OF THE FLIPSIDE.</h1><p>Original cuts, DJ banter, big energy and the FlyPZ sound. You are not just listening — you are in the show.</p><div class="onair"><span class="dot" id="statusDot"></span><span id="statusText">PLAYER STOPPED · START WHEN READY</span></div><div class="controls"><button class="play" id="startBtn">▶ START RADIO</button><button id="shareBtn">↗ Share player</button><button id="miniBtn">▣ Mini player</button></div></div>
-<div class="panel now"><div><div class="eyebrow">NOW PLAYING</div><div style="display:flex;gap:13px;align-items:center;margin-top:12px"><div class="art">FZ</div><div style="min-width:0"><div class="tracktitle" id="currentTitle">FlyPZ.fm is standing by</div><div class="artist" id="currentArtist">Press START RADIO to begin</div><div class="djline" id="djLine">MOXIE & THE HYPE WOMAN · ON-AIR TEAM STANDING BY</div><details class="voice-settings"><summary>VOICE STUDIO · CHOOSE YOUR DEVICE VOICES</summary><div class="voice-grid"><label>MOXIE<select id="moxieVoice"><option value="">AUTO · RECOMMENDED</option></select></label><label>HYPE WOMAN<select id="hypeVoice"><option value="">AUTO · RECOMMENDED</option></select></label><label>SHOW ENERGY<select id="voiceEnergy"><option value="hype">HYPE MODE · BIG ENERGY</option><option value="balanced">BALANCED · NATURAL</option><option value="late">LATE NIGHT · SMOOTH</option></select></label></div><p>Choose the delivery vibe. Voice quality and available voices depend on this device/browser; preferences stay saved on this device.</p></details><details class="soundboard"><summary>THE COMEDY SOUND DECK · LIVE BUTTONS</summary><div class="soundgrid"><button type="button" data-sound="airhorn">📣 AIRHORN</button><button type="button" data-sound="rimshot">🥁 BAD JOKE</button><button type="button" data-sound="buzzer">🚨 WRONG ANSWER</button><button type="button" data-sound="scratch">💿 RECORD SCRATCH</button><button type="button" data-sound="sting">🎬 DRAMATIC STING</button><button type="button" data-sound="victory">🏆 VICTORY</button></div><small>Original synthesized effects · tap to fire · sound plays through the player audio output.</small></details>\n<details class="soundboard"><summary>THE PRODUCER BOOTH · LIVE SHOW CONTROL</summary><div class="soundgrid"><button type="button" id="runSegment">🎙 RUN NEXT SEGMENT</button><button type="button" id="stationId">📻 STATION ID</button><button type="button" id="trackIntro">🎧 TRACK INTRO</button><button type="button" id="autoDjToggle" aria-pressed="true">🤖 AUTO DJ · ON</button><a href="./call-in.html" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 7px;border:1px solid #70404a;border-radius:9px;background:#211a21;color:#ffdce2;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.06em">🎙 JOIN THE CROWD</a></div><div class="shoutout-row"><label for="crowdShoutout">LIVE CROWD SHOUTOUT <span>LOCAL · NOT SENT ANYWHERE</span></label><div class="shoutout-controls"><input id="crowdShoutout" type="text" maxlength="90" autocomplete="off" placeholder="Crew name, city, or listener shoutout…"><button type="button" id="readShoutout">📣 READ IT ON AIR</button></div><small id="shoutoutHint">Keep it short. Moxie and Hype Woman will read it over the music when you press the button.</small></div><div class="dedication-desk"><div class="dedication-head"><b>THE FLIPSIDE DEDICATION DESK</b><span id="dedicationCount">0 IN QUEUE</span></div><div class="dedication-fields"><input id="dedicationName" maxlength="36" autocomplete="off" placeholder="Listener / crew name"><input id="dedicationTrack" maxlength="64" autocomplete="off" placeholder="Requested track"><input id="dedicationNote" maxlength="100" autocomplete="off" placeholder="Short dedication (optional)"></div><div class="dedication-actions"><button type="button" id="addDedication">＋ ADD TO QUEUE</button><button type="button" id="readDedication">🎙 READ NEXT</button><button type="button" id="clearDedications">CLEAR QUEUE</button></div><small id="dedicationHint">Booth-managed, local-only queue · no automatic Discord or listener connection.</small><div id="dedicationPreview" class="dedication-preview">THE QUEUE IS CLEAR</div></div><div class="dedication-desk" style="margin-top:12px"><div class="dedication-head"><b>THE PRODUCER RUNDOWN</b><span id="rundownCount">0 CUES</span></div><div class="dedication-fields"><input id="rundownCue" maxlength="110" autocomplete="off" placeholder="Add a clean on-air cue, topic, or segment idea"></div><div class="dedication-fields"><input id="rundownToken" type="password" autocomplete="off" placeholder="Producer token · entered each session"><button type="button" id="syncRundownCloud">☁ SYNC CLOUD</button><button type="button" id="pushRundownCloud">↑ SAVE TO CLOUD</button></div><div class="dedication-actions"><button type="button" id="addRundownCue">＋ ADD CUE</button><button type="button" id="readRundownCue">🎙 READ NEXT CUE</button><button type="button" id="clearRundown">CLEAR RUNDOWN</button></div><small id="rundownHint">Local producer rundown · cue is removed only after the DJ finishes reading it.</small><div id="rundownPreview" class="dedication-preview">THE RUNDOWN IS CLEAR</div></div><small>Manual controls for the live show. Crowd call-ins route through Discord; listeners are never put on-air automatically.</small></details>
+<section class="hero"><div class="panel station"><div class="eyebrow">MOXIE + THE DJ FLIP · ON AIR</div><h1>THE SOUND<br>OF THE FLIPSIDE.</h1><p>Original cuts, DJ banter, big energy and the FlyPZ sound. You are not just listening — you are in the show.</p><div class="onair"><span class="dot" id="statusDot"></span><span id="statusText">PLAYER STOPPED · START WHEN READY</span></div><div class="controls"><button class="play" id="startBtn">▶ START RADIO</button><button id="shareBtn">↗ Share player</button><button id="miniBtn">▣ Mini player</button></div></div>
+<div class="panel now"><div><div class="eyebrow">NOW PLAYING</div><div style="display:flex;gap:13px;align-items:center;margin-top:12px"><div class="art">FZ</div><div style="min-width:0"><div class="tracktitle" id="currentTitle">FlyPZ.fm is standing by</div><div class="artist" id="currentArtist">Press START RADIO to begin</div><div class="djline" id="djLine">MOXIE & THE DJ FLIP · ON-AIR TEAM STANDING BY</div><details class="voice-settings"><summary>VOICE STUDIO · CHOOSE YOUR DEVICE VOICES</summary><div class="voice-grid"><label>MOXIE · FEMALE HYPE HOST<select id="moxieVoice"><option value="">AUTO · RECOMMENDED</option></select></label><label>DJ FLIP · MALE CO-HOST<select id="hypeVoice"><option value="">AUTO · RECOMMENDED</option></select></label><label>SHOW ENERGY<select id="voiceEnergy"><option value="hype">HYPE MODE · BIG ENERGY</option><option value="balanced">BALANCED · NATURAL</option><option value="late">LATE NIGHT · SMOOTH</option></select></label></div><p>Choose the delivery vibe. Voice quality and available voices depend on this device/browser; preferences stay saved on this device.</p></details><details class="soundboard"><summary>THE COMEDY SOUND DECK · LIVE BUTTONS</summary><div class="soundgrid"><button type="button" data-sound="airhorn">📣 AIRHORN</button><button type="button" data-sound="rimshot">🥁 BAD JOKE</button><button type="button" data-sound="buzzer">🚨 WRONG ANSWER</button><button type="button" data-sound="scratch">💿 RECORD SCRATCH</button><button type="button" data-sound="sting">🎬 DRAMATIC STING</button><button type="button" data-sound="victory">🏆 VICTORY</button></div><small>Original synthesized effects · tap to fire · sound plays through the player audio output.</small></details>\n<details class="soundboard"><summary>THE PRODUCER BOOTH · LIVE SHOW CONTROL</summary><div class="soundgrid"><button type="button" id="runSegment">🎙 RUN NEXT SEGMENT</button><button type="button" id="stationId">📻 STATION ID</button><button type="button" id="trackIntro">🎧 TRACK INTRO</button><button type="button" id="autoDjToggle" aria-pressed="true">🤖 AUTO DJ · ON</button><a href="./call-in.html" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 7px;border:1px solid #70404a;border-radius:9px;background:#211a21;color:#ffdce2;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.06em">🎙 JOIN THE CROWD</a></div><div class="shoutout-row"><label for="crowdShoutout">LIVE CROWD SHOUTOUT <span>LOCAL · NOT SENT ANYWHERE</span></label><div class="shoutout-controls"><input id="crowdShoutout" type="text" maxlength="90" autocomplete="off" placeholder="Crew name, city, or listener shoutout…"><button type="button" id="readShoutout">📣 READ IT ON AIR</button></div><small id="shoutoutHint">Keep it short. Moxie and Hype Woman will read it over the music when you press the button.</small></div><div class="dedication-desk"><div class="dedication-head"><b>THE FLIPSIDE DEDICATION DESK</b><span id="dedicationCount">0 IN QUEUE</span></div><div class="dedication-fields"><input id="dedicationName" maxlength="36" autocomplete="off" placeholder="Listener / crew name"><input id="dedicationTrack" maxlength="64" autocomplete="off" placeholder="Requested track"><input id="dedicationNote" maxlength="100" autocomplete="off" placeholder="Short dedication (optional)"></div><div class="dedication-actions"><button type="button" id="addDedication">＋ ADD TO QUEUE</button><button type="button" id="readDedication">🎙 READ NEXT</button><button type="button" id="clearDedications">CLEAR QUEUE</button></div><small id="dedicationHint">Booth-managed, local-only queue · no automatic Discord or listener connection.</small><div id="dedicationPreview" class="dedication-preview">THE QUEUE IS CLEAR</div></div><div class="dedication-desk" style="margin-top:12px"><div class="dedication-head"><b>THE PRODUCER RUNDOWN</b><span id="rundownCount">0 CUES</span></div><div class="dedication-fields"><input id="rundownCue" maxlength="110" autocomplete="off" placeholder="Add a clean on-air cue, topic, or segment idea"></div><div class="dedication-fields"><input id="rundownToken" type="password" autocomplete="off" placeholder="Producer token · entered each session"><button type="button" id="syncRundownCloud">☁ SYNC CLOUD</button><button type="button" id="pushRundownCloud">↑ SAVE TO CLOUD</button></div><div class="dedication-actions"><button type="button" id="addRundownCue">＋ ADD CUE</button><button type="button" id="readRundownCue">🎙 READ NEXT CUE</button><button type="button" id="clearRundown">CLEAR RUNDOWN</button></div><small id="rundownHint">Local producer rundown · cue is removed only after the DJ finishes reading it.</small><div id="rundownPreview" class="dedication-preview">THE RUNDOWN IS CLEAR</div></div><small>Manual controls for the live show. Crowd call-ins route through Discord; listeners are never put on-air automatically.</small></details>
 <div class="eq-shell" aria-label="Animated bass-driven music equalizer"><div class="eq-top"><span>BASS PULSE VISUALIZER</span><span id="eqMode">BASS PULSE</span></div><canvas id="eqCanvas" width="900" height="150"></canvas><div class="eq-foot"><span>LOW END</span><span class="eq-leds"><i></i><i></i><i></i><i></i><i></i></span><span>HIGH END</span></div></div></div></div><div class="progress" id="progress" role="slider" tabindex="0" aria-label="Track playback position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00"><div class="bar" id="bar"></div></div><div class="times"><span id="elapsed">0:00</span><span id="total">0:00</span></div></div>
 <div class="controls"><button class="iconbtn" id="prevBtn" aria-label="Previous track">⏮</button><button class="play" id="toggleBtn">▶ PLAY</button><button class="iconbtn" id="nextBtn" aria-label="Next track">⏭</button><button class="iconbtn" id="shuffleBtn" aria-label="Shuffle">🔀</button><button class="iconbtn" id="repeatBtn" aria-label="Repeat">↻</button><button id="moxieBtn" class="selected">MOXIE ON</button><button id="hypeBtn" class="selected">HYPE ON</button><button id="scratchBtn" class="selected">SCRATCH ON</button><button class="fullscreen-only" id="fullscreenBtn" type="button" title="Enter screen-share fullscreen">⛶ FULLSCREEN</button><div class="volume">VOL <input id="volume" type="range" min="0" max="1" step=".01" value=".8"></div></div></div></section>
 <section class="panel library"><div class="libhead"><div><div class="eyebrow">THE MUSIC VAULT</div><h2>Track library</h2><div class="count" id="count" aria-live="polite">Loading music library…</div></div><input class="search" id="search" placeholder="Search tracks or artists…" aria-label="Search tracks or artists"></div><div class="filters"><button class="selected" data-filter="all">ALL TRACKS</button><button data-filter="flypz">FLYPZTA</button><button data-filter="district">DISTRICT</button><button data-filter="favorites">♥ FAVORITES</button><a class="button" href="./add-track.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--gold);border-radius:10px;padding:9px 12px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.06em">＋ ADD MUSIC</a></div><div class="list" id="list"></div></section><div class="foot">FlyPZ.fm · Playback starts only when you press START or PLAY. For a shared live show, capture this player tab in Lightstream; each listener’s page plays independently. No autoplay.</div></main>
@@ -162,8 +162,8 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');window
 
 /* FLYPZ.FM ON-AIR PERSONALITIES */
 let autoDjOn=true,moxieOn=true,hypeOn=true,scratchOn=true,moxieVoiceName='',hypeVoiceName='',voiceEnergy='hype',scratchCtx=null,dropTimer=null,scratchTimer=null,showTimer=null,dropCount=0,showBusy=false,showRunId=0,duckedVolume=null,lastShowSegment=-1,recentShowSegments=[],showOpened=false;
-try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs')||'{}');if(typeof p.autoDj==='boolean')autoDjOn=p.autoDj;if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(typeof p.moxieVoice==='string')moxieVoiceName=p.moxieVoice;if(typeof p.hypeVoice==='string')hypeVoiceName=p.hypeVoice;if(['hype','balanced','late'].includes(p.voiceEnergy))voiceEnergy=p.voiceEnergy;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
-function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs',JSON.stringify({autoDj:autoDjOn,moxie:moxieOn,hype:hypeOn,scratch:scratchOn,moxieVoice:moxieVoiceName,hypeVoice:hypeVoiceName,voiceEnergy,volume:showBusy&&duckedVolume!==null?duckedVolume:audio.volume}))}catch{}}
+try{const p=JSON.parse(localStorage.getItem('flypz_dj_prefs_v2')||'{}');if(typeof p.autoDj==='boolean')autoDjOn=p.autoDj;if(typeof p.moxie==='boolean')moxieOn=p.moxie;if(typeof p.hype==='boolean')hypeOn=p.hype;if(typeof p.scratch==='boolean')scratchOn=p.scratch;if(typeof p.moxieVoice==='string')moxieVoiceName=p.moxieVoice;if(typeof p.hypeVoice==='string')hypeVoiceName=p.hypeVoice;if(['hype','balanced','late'].includes(p.voiceEnergy))voiceEnergy=p.voiceEnergy;if(Number.isFinite(p.volume))audio.volume=Math.max(0,Math.min(1,p.volume))}catch{}
+function saveDjPrefs(){try{localStorage.setItem('flypz_dj_prefs_v2',JSON.stringify({autoDj:autoDjOn,moxie:moxieOn,hype:hypeOn,scratch:scratchOn,moxieVoice:moxieVoiceName,hypeVoice:hypeVoiceName,voiceEnergy,volume:showBusy&&duckedVolume!==null?duckedVolume:audio.volume}))}catch{}}
 const djLines=[
   "You're locked into Fly P Z dot F M. I'm Moxie. Keep your hands inside the ride and your expectations low.",
   "Moxie on the mic. The playlist has better aim than half the lobby.",
@@ -194,7 +194,7 @@ const hypeLines=[
 ];
 function chooseVoice(female){
   const voices=window.speechSynthesis?.getVoices?.()||[];
-  const preferred=female?hypeVoiceName:moxieVoiceName;if(preferred){const selected=voices.find(v=>v.name===preferred);if(selected)return selected}
+  const preferred=female?moxieVoiceName:hypeVoiceName;if(preferred){const selected=voices.find(v=>v.name===preferred);if(selected)return selected}
   const femalePattern=/female|woman|zira|samantha|aria|jenny|emma|victoria|karen|susan|ava|natasha|tessa|michelle|sara/i,malePattern=/david|mark|guy|daniel|alex|tom|ryan|george|james|christopher|andrew|brian|eric|matthew/i;
   const naturalPattern=/natural|neural|online|premium|enhanced|studio|google us english/i,roboticPattern=/compact|espeak|festival|robot|synthetic/i;
   const scored=voices.map(v=>{const name=(v.name+' '+v.voiceURI).toLowerCase(),isFemale=femalePattern.test(name),isMale=malePattern.test(name),english=/^en([-_]|$)/i.test(v.lang||''),natural=naturalPattern.test(name),robotic=roboticPattern.test(name);return {v,score:(female?(isFemale?8:isMale?-5:0):(isMale?8:isFemale?-5:0))+(english?4:-2)+(natural?10:0)+(robotic?-12:0)+(v.default?1:0)}});
@@ -226,143 +226,143 @@ function speakShow(lines,onComplete){
       if(n>=queue.length){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}if(typeof onComplete==='function')onComplete();return}
       const part=queue[n++];if(part.host==='moxie'?!moxieOn:!hypeOn)return next();
       const hostChanged=previousHost!==null&&previousHost!==part.host;previousHost=part.host;
-      const u=new SpeechSynthesisUtterance(spokenBrandText(part.text)),v=chooseVoice(part.host==='hype');
+      const u=new SpeechSynthesisUtterance(spokenBrandText(part.text)),v=chooseVoice(part.host==='moxie');
       if(v)u.voice=v;
       const delivery=voiceEnergy==='hype'?{moxie:[1.10,1.0],hype:[1.16,1.12]}:voiceEnergy==='late'?{moxie:[.96,.98],hype:[1.04,1.04]}:{moxie:[1.04,1.0],hype:[1.10,1.08]};const settings=delivery[part.host==='hype'?'hype':'moxie'];u.rate=settings[0];u.pitch=settings[1];u.volume=1;
-      $('djLine').textContent=(part.host==='hype'?'HYPE WOMAN':'MOXIE')+' · '+part.text;
+      $('djLine').textContent=(part.host==='moxie'?'MOXIE':'DJ FLIP')+' · '+part.text;
       const breath=hostChanged?460:260;u.onend=()=>setTimeout(next,breath);u.onerror=()=>setTimeout(next,180);window.speechSynthesis.speak(u);
     };
     next();
     return true;
   }catch(e){showBusy=false;if(duckedVolume!==null){audio.volume=duckedVolume;duckedVolume=null}$('djLine').textContent='ON-AIR VOICE UNAVAILABLE · MUSIC CONTINUES';return false}
 }
-function speakDrop(line,female=false){if(audio.paused){$('djLine').textContent='START RADIO TO TEST THE ON-AIR VOICES';return}speakShow([{host:female?'hype':'moxie',name:female?'HYPE WOMAN':'MOXIE',text:line}])}
+function speakDrop(line,female=false){if(audio.paused){$('djLine').textContent='START RADIO TO TEST THE ON-AIR VOICES';return}speakShow([{host:female?'moxie':'hype',name:female?'MOXIE':'DJ FLIP',text:line}])}
 const showSegments=[
  {name:'THE FLIPSIDE CHECK',lines:[
   {host:'moxie',name:'MOXIE',text:'Quick temperature check. If your day had a soundtrack, would it be a victory lap, a villain origin story, or a very expensive lesson?'},
-  {host:'hype',name:'HYPE WOMAN',text:'I am voting victory lap. Even if you are still loading in, walk in like you own the lobby!'},
+  {host:'hype',name:'DJ FLIP',text:'I am voting victory lap. Even if you are still loading in, walk in like you own the lobby!'},
   {host:'moxie',name:'MOXIE',text:'Confidence is free. Evidence is encouraged. Keep it locked to the Flipside.'}
  ]},
  {name:'BAR FOR BAR',lines:[
   {host:'moxie',name:'MOXIE',text:'Bar for bar. Here is the rule: if you are going to talk legendary, you have to move legendary. The caption can be cold, but the gameplay has to be colder.'},
-  {host:'hype',name:'HYPE WOMAN',text:'No borrowed swagger. No highlight from three seasons ago. Bring something fresh and make it count!'},
+  {host:'hype',name:'DJ FLIP',text:'No borrowed swagger. No highlight from three seasons ago. Bring something fresh and make it count!'},
   {host:'moxie',name:'MOXIE',text:'That is the standard. Talk is the trailer. The performance is the feature.'}
  ]},
  {name:'THE HYPE METER',lines:[
-  {host:'hype',name:'HYPE WOMAN',text:'Welcome to the Hype Meter! Energy level: dangerously high. Excuses detected: immediately rejected.'},
+  {host:'hype',name:'DJ FLIP',text:'Welcome to the Hype Meter! Energy level: dangerously high. Excuses detected: immediately rejected.'},
   {host:'moxie',name:'MOXIE',text:'The meter is not scientifically calibrated. It is powered by bass, confidence, and questionable decisions.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Then turn the dial past the red! This is the Flipside!'}
+  {host:'hype',name:'DJ FLIP',text:'Then turn the dial past the red! This is the Flipside!'}
  ]},
  {name:'NO CAP COURT',lines:[
   {host:'moxie',name:'MOXIE',text:'No Cap Court is now in session. The charge: saying you are the best in the lobby before the scoreboard has finished loading.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Objection! Excessive confidence! I sentence you to prove it in the next match!'},
+  {host:'hype',name:'DJ FLIP',text:'Objection! Excessive confidence! I sentence you to prove it in the next match!'},
   {host:'moxie',name:'MOXIE',text:'Sentence upheld. Court adjourned. Please collect your ego on the way out.'}
  ]},
  {name:'THE CREATOR FREQUENCY',lines:[
   {host:'moxie',name:'MOXIE',text:'Respect to everybody building something when nobody is watching. The late edits, the failed takes, the quiet reps. That is where the real work happens.'},
-  {host:'hype',name:'HYPE WOMAN',text:'To the creators, grinders, and dream chasers: keep putting your name on your work. Your moment is built, not borrowed!'},
+  {host:'hype',name:'DJ FLIP',text:'To the creators, grinders, and dream chasers: keep putting your name on your work. Your moment is built, not borrowed!'},
   {host:'moxie',name:'MOXIE',text:'This frequency belongs to the people making something out of nothing. FlyPZ FM.'}
  ]},
  {name:'THE RESET',lines:[
   {host:'moxie',name:'MOXIE',text:'A quick reset. Drop your shoulders, unclench your jaw, drink some water. You can chase the win without turning into a pretzel.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Stretch those hands, breathe, then come back dangerous. We are not done yet!'},
+  {host:'hype',name:'DJ FLIP',text:'Stretch those hands, breathe, then come back dangerous. We are not done yet!'},
   {host:'moxie',name:'MOXIE',text:'Health check complete. Back to the soundtrack.'}
  ]},
  {name:'AFTER HOURS',lines:[
   {host:'moxie',name:'MOXIE',text:'After hours on the Flipside. The world gets quieter, the bass gets heavier, and suddenly every unfinished idea starts sounding possible.'},
-  {host:'hype',name:'HYPE WOMAN',text:'This is for the ones still awake, still creating, still refusing to fold. You know who you are!'},
+  {host:'hype',name:'DJ FLIP',text:'This is for the ones still awake, still creating, still refusing to fold. You know who you are!'},
   {host:'moxie',name:'MOXIE',text:'Keep the lights low and the standards high. FlyPZ FM.'}
  ]},
  {name:'THE NEXT CUT',lines:[
   {host:'moxie',name:'MOXIE',text:'No long speech. No unnecessary explanation. We have another cut coming through the speakers. Let the track make its own introduction.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Volume check! If the beat found you, let it stay with you. Here we go!'}
+  {host:'hype',name:'DJ FLIP',text:'Volume check! If the beat found you, let it stay with you. Here we go!'}
  ]},
  {name:'FLYPZ FREQUENCY',lines:[
   {host:'moxie',name:'MOXIE',text:'You are not parked beside the usual stations. This is FlyPZ FM: independent energy, original attitude, and a playlist with its own fingerprints.'},
-  {host:'hype',name:'HYPE WOMAN',text:'No copy-paste energy over here. This is our frequency. Turn it up and make it yours!'},
+  {host:'hype',name:'DJ FLIP',text:'No copy-paste energy over here. This is our frequency. Turn it up and make it yours!'},
   {host:'moxie',name:'MOXIE',text:'The Flipside. Different side of the dial.'}
  ]},
  {name:'THE FLIP FORECAST',lines:[
   {host:'moxie',name:'MOXIE',text:'The Flip Forecast says expect heavy bass, scattered confidence, and a one hundred percent chance of somebody saying they were lagging.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Visibility is low, excuses are high, but the energy is rising! Secure your headset and proceed with greatness!'},
+  {host:'hype',name:'DJ FLIP',text:'Visibility is low, excuses are high, but the energy is rising! Secure your headset and proceed with greatness!'},
   {host:'moxie',name:'MOXIE',text:'That forecast is unofficial, unlicensed, and somehow still more accurate than your last prediction.'}
  ]},
  {name:'THE REPLAY ROOM',lines:[
   {host:'moxie',name:'MOXIE',text:'Welcome to the Replay Room. One question: are you proud of the last thing you made, or are you already planning how to make the next one better?'},
-  {host:'hype',name:'HYPE WOMAN',text:'Save the clip, study the moment, learn the lesson, then run it back! Growth looks good on you!'},
+  {host:'hype',name:'DJ FLIP',text:'Save the clip, study the moment, learn the lesson, then run it back! Growth looks good on you!'},
   {host:'moxie',name:'MOXIE',text:'We do not live in the replay. We take the lesson and make a new moment.'}
  ]},
  {name:'BASSLINE BULLETIN',lines:[
-  {host:'hype',name:'HYPE WOMAN',text:'This just in: the bass is up, the mood is shifting, and the Flipside is officially in session!'},
+  {host:'hype',name:'DJ FLIP',text:'This just in: the bass is up, the mood is shifting, and the Flipside is officially in session!'},
   {host:'moxie',name:'MOXIE',text:'Our top story: good music improves the room. Our second story: confidence does not count as proof. More at the top of the next track.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Breaking news: you are still here, still moving, still making noise. That is the headline!'}
+  {host:'hype',name:'DJ FLIP',text:'Breaking news: you are still here, still moving, still making noise. That is the headline!'}
  ]},
  {name:'THE LAST WORD',lines:[
   {host:'moxie',name:'MOXIE',text:'A reminder from the booth: you do not need everybody to understand the vision before you start building it.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Let them catch up later! Keep your foot on the gas and your name on the work!'},
+  {host:'hype',name:'DJ FLIP',text:'Let them catch up later! Keep your foot on the gas and your name on the work!'},
   {host:'moxie',name:'MOXIE',text:'That is the last word. Until the next segment, let the music finish the conversation.'}
  ]},
  {name:'THE NO-SKIP TEST',lines:[
   {host:'moxie',name:'MOXIE',text:'The No-Skip Test is simple. If the track catches you before the hook, it stays in rotation. If it takes a minute, give it a fair listen. We are not a skip-happy operation.'},
-  {host:'hype',name:'HYPE WOMAN',text:'No lazy listening! Give the beat a chance to introduce itself!'},
+  {host:'hype',name:'DJ FLIP',text:'No lazy listening! Give the beat a chance to introduce itself!'},
   {host:'moxie',name:'MOXIE',text:'Your ears are the jury. The next track is the evidence.'}
  ]},
  {name:'THE BASS CHECK',lines:[
   {host:'moxie',name:'MOXIE',text:'Bass check. If the low end is shaking the room, keep it clean. Big sound is nothing without control. We want impact, not a blown speaker.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Feel that kick, catch that rhythm, and give the speakers a little respect! This is a whole frequency, not a volume contest!'},
+  {host:'hype',name:'DJ FLIP',text:'Feel that kick, catch that rhythm, and give the speakers a little respect! This is a whole frequency, not a volume contest!'},
   {host:'moxie',name:'MOXIE',text:'Levels are a language. Make yours say something.'}
  ]},
  {name:'THE TWO-SIDE TEST',lines:[
   {host:'moxie',name:'MOXIE',text:'The two-side test. Side one: what people expect. Side two: what you actually bring. The Flipside only plays side two.'},
-  {host:'hype',name:'HYPE WOMAN',text:'No predictable moves, no copycat energy. Switch the angle and surprise the whole room!'},
+  {host:'hype',name:'DJ FLIP',text:'No predictable moves, no copycat energy. Switch the angle and surprise the whole room!'},
   {host:'moxie',name:'MOXIE',text:'Different side of the dial. Same high standard.'}
  ]},
  {name:'THE NIGHT SHIFT',lines:[
   {host:'moxie',name:'MOXIE',text:'Night shift roll call. For the late builders, the quiet grinders, and the people turning a blank screen into something real. This hour belongs to you.'},
-  {host:'hype',name:'HYPE WOMAN',text:'If everybody else logged off, that just means you have room to make your move. Keep building!'},
+  {host:'hype',name:'DJ FLIP',text:'If everybody else logged off, that just means you have room to make your move. Keep building!'},
   {host:'moxie',name:'MOXIE',text:'No audience required to do the work. FlyPZ FM sees the effort.'}
  ]},
- {name:'THE CROWD CHECK-IN',lines:[{host:'hype',name:'HYPE WOMAN',text:'Flipside roll call! Where are you listening from, and what are we celebrating tonight? Let us hear you!'}, {host:'moxie',name:'MOXIE',text:'Drop your city, your crew name, or your current mood in the chat. We want the room talking, not just the speakers.'}, {host:'hype',name:'HYPE WOMAN',text:'And if you are lurking quietly, we see you! Come say hello. We do not bite. Moxie might roast your playlist, though!'}]},
- {name:'THE LOBBY ROAST',lines:[{host:'moxie',name:'MOXIE',text:'Welcome to the Lobby Roast. Some people have a microphone, a dream, and absolutely no evidence to support either one.'}, {host:'hype',name:'HYPE WOMAN',text:'Big talk is allowed! Just remember the scoreboard has screenshots and a very long memory!'}, {host:'moxie',name:'MOXIE',text:'Your confidence is undefeated. Your performance is still under investigation. Please remain seated.'}]},
- {name:'THE HOT TAKE HOTLINE',lines:[{host:'hype',name:'HYPE WOMAN',text:'Hot take time! Give us an opinion so bold it makes the group chat sit up straight!'}, {host:'moxie',name:'MOXIE',text:'Bring a real take, not a reheated opinion from three seasons ago. We want fresh spice, not leftovers.'}, {host:'hype',name:'HYPE WOMAN',text:'Drop it in the Discord or call in. We will give it a fair hearing, then Moxie will probably cross-examine it!'}]},
+ {name:'THE CROWD CHECK-IN',lines:[{host:'hype',name:'DJ FLIP',text:'Flipside roll call! Where are you listening from, and what are we celebrating tonight? Let us hear you!'}, {host:'moxie',name:'MOXIE',text:'Drop your city, your crew name, or your current mood in the chat. We want the room talking, not just the speakers.'}, {host:'hype',name:'DJ FLIP',text:'And if you are lurking quietly, we see you! Come say hello. We do not bite. Moxie might roast your playlist, though!'}]},
+ {name:'THE LOBBY ROAST',lines:[{host:'moxie',name:'MOXIE',text:'Welcome to the Lobby Roast. Some people have a microphone, a dream, and absolutely no evidence to support either one.'}, {host:'hype',name:'DJ FLIP',text:'Big talk is allowed! Just remember the scoreboard has screenshots and a very long memory!'}, {host:'moxie',name:'MOXIE',text:'Your confidence is undefeated. Your performance is still under investigation. Please remain seated.'}]},
+ {name:'THE HOT TAKE HOTLINE',lines:[{host:'hype',name:'DJ FLIP',text:'Hot take time! Give us an opinion so bold it makes the group chat sit up straight!'}, {host:'moxie',name:'MOXIE',text:'Bring a real take, not a reheated opinion from three seasons ago. We want fresh spice, not leftovers.'}, {host:'hype',name:'DJ FLIP',text:'Drop it in the Discord or call in. We will give it a fair hearing, then Moxie will probably cross-examine it!'}]},
  {name:'THE REDLINE REPORT',lines:[
   {host:'moxie',name:'MOXIE',text:'The Redline Report. No borrowed headlines, no fake scoreboards, no inflated stories. We keep it simple: show the work, respect the craft, and let the results speak.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Leave the excuses behind, take the energy with you, and make the next move unforgettable!'},
+  {host:'hype',name:'DJ FLIP',text:'Leave the excuses behind, take the energy with you, and make the next move unforgettable!'},
   {host:'moxie',name:'MOXIE',text:'That is the last word. Until the next cut, stay on the Flipside.'}
  ]}
  ,
  {name:'THE FLIPSIDE TAKEOVER',lines:[
-  {host:'hype',name:'HYPE WOMAN',text:'Ayo, Flipside family! Turn your attention back to the speakers because the energy in here is climbing! If you are driving, keep your eyes on the road. If you are creating, keep that idea alive!'},
+  {host:'hype',name:'DJ FLIP',text:'Ayo, Flipside family! Turn your attention back to the speakers because the energy in here is climbing! If you are driving, keep your eyes on the road. If you are creating, keep that idea alive!'},
   {host:'moxie',name:'MOXIE',text:'That is a responsible disclaimer from the loudest person in the room. I am Moxie, keeping the show moving and the nonsense at a manageable level.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Manageable? Moxie, you just put a speed limit on fun! Somebody tell the crew we are wide awake on the Flipside!'}
+  {host:'hype',name:'DJ FLIP',text:'Manageable? Moxie, you just put a speed limit on fun! Somebody tell the crew we are wide awake on the Flipside!'}
  ]},
  {name:'THE ONE MORE ROUND CLUB',lines:[
   {host:'moxie',name:'MOXIE',text:'Welcome to the One More Round Club. Membership is free. Leaving on time is apparently impossible. We respect the ambition, but please remember water exists.'},
-  {host:'hype',name:'HYPE WOMAN',text:'One more song, one more idea, one more chance to get it right! But do not let tomorrow catch you with zero sleep and a cold coffee!'},
+  {host:'hype',name:'DJ FLIP',text:'One more song, one more idea, one more chance to get it right! But do not let tomorrow catch you with zero sleep and a cold coffee!'},
   {host:'moxie',name:'MOXIE',text:'That is the official club policy. Unofficially, we know you are already queuing up the next one.'}
  ]},
  {name:'THE AUX CORD CHALLENGE',lines:[
-  {host:'hype',name:'HYPE WOMAN',text:'You have the aux! No skipping after ten seconds. No apologizing for your taste. Stand behind your selection like you own the whole sound system!'},
+  {host:'hype',name:'DJ FLIP',text:'You have the aux! No skipping after ten seconds. No apologizing for your taste. Stand behind your selection like you own the whole sound system!'},
   {host:'moxie',name:'MOXIE',text:'I support musical freedom. I also reserve the right to raise one eyebrow and ask what exactly happened to your algorithm.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Drop your pick in the chat or send us a request. The people deserve to hear what you are bringing to the party!'}
+  {host:'hype',name:'DJ FLIP',text:'Drop your pick in the chat or send us a request. The people deserve to hear what you are bringing to the party!'}
  ]},
  {name:'THE GOOD ENERGY CHECK',lines:[
   {host:'moxie',name:'MOXIE',text:'Pause for the good energy check. Who made your day easier? Who showed up when it counted? Give somebody their flowers while they can still hear you say it.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Tag your day-one, shout out your crew, and send some love across the room! We build louder when we build together!'},
+  {host:'hype',name:'DJ FLIP',text:'Tag your day-one, shout out your crew, and send some love across the room! We build louder when we build together!'},
   {host:'moxie',name:'MOXIE',text:'That is community. Not a follower count. Not a number on a screen. People showing up for people.'}
  ]},
  {name:'THE BEAT SWITCH',lines:[
   {host:'moxie',name:'MOXIE',text:'All right, let us change the temperature. New track, fresh pocket, different flavor. Give this one a moment before you decide where it belongs.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Catch that first bounce! Let the rhythm find your shoulders. Flipside family, we are switching gears without touching the brakes!'}
+  {host:'hype',name:'DJ FLIP',text:'Catch that first bounce! Let the rhythm find your shoulders. Flipside family, we are switching gears without touching the brakes!'}
  ]},
  {name:'THE MAIN CHARACTER MOMENT',lines:[
-  {host:'hype',name:'HYPE WOMAN',text:'This is your main character moment! Not tomorrow, not when everything is perfect. Right now. Take that little win, own that progress, and make the next move count!'},
+  {host:'hype',name:'DJ FLIP',text:'This is your main character moment! Not tomorrow, not when everything is perfect. Right now. Take that little win, own that progress, and make the next move count!'},
   {host:'moxie',name:'MOXIE',text:'A rare motivational speech with no invoice attached. Screenshot the feeling, not your bank balance.'},
-  {host:'hype',name:'HYPE WOMAN',text:'Moxie! Let them have their moment! Flipside family, you are doing better than you think. Keep going!'}
+  {host:'hype',name:'DJ FLIP',text:'Moxie! Let them have their moment! Flipside family, you are doing better than you think. Keep going!'}
  ]}
- ,{name:'THE FLIPSIDE AFTER HOURS',lines:[{host:'moxie',name:'MOXIE',text:'The lights are low, the playlist is warm, and the Flipside is still wide awake. Take a breath, settle in, and let this next record carry the room.'},{host:'hype',name:'HYPE WOMAN',text:'Late-night crew, we see you! Whether you are winding down or finding your second wind, you belong right here.'}]}
- ,{name:'THE CREW ROLL CALL',lines:[{host:'moxie',name:'MOXIE',text:'Crew roll call. Wherever you are listening from, consider this your invitation to make the room a little louder. The Flipside has room for one more.'},{host:'hype',name:'HYPE WOMAN',text:'Drop your city or crew name in the request page and let the station know you are out there. We appreciate every one of you!'}]}
- ,{name:'THE NEXT TRACK TEST',lines:[{host:'moxie',name:'MOXIE',text:'Here is the test. Give the next track your full attention for the first thirty seconds. If it does not move you, check your pulse and then check your speakers.'},{host:'hype',name:'HYPE WOMAN',text:'No skipping the good part! Let it build, let it hit, and let the Flipside take over!'}]}
+ ,{name:'THE FLIPSIDE AFTER HOURS',lines:[{host:'moxie',name:'MOXIE',text:'The lights are low, the playlist is warm, and the Flipside is still wide awake. Take a breath, settle in, and let this next record carry the room.'},{host:'hype',name:'DJ FLIP',text:'Late-night crew, we see you! Whether you are winding down or finding your second wind, you belong right here.'}]}
+ ,{name:'THE CREW ROLL CALL',lines:[{host:'moxie',name:'MOXIE',text:'Crew roll call. Wherever you are listening from, consider this your invitation to make the room a little louder. The Flipside has room for one more.'},{host:'hype',name:'DJ FLIP',text:'Drop your city or crew name in the request page and let the station know you are out there. We appreciate every one of you!'}]}
+ ,{name:'THE NEXT TRACK TEST',lines:[{host:'moxie',name:'MOXIE',text:'Here is the test. Give the next track your full attention for the first thirty seconds. If it does not move you, check your pulse and then check your speakers.'},{host:'hype',name:'DJ FLIP',text:'No skipping the good part! Let it build, let it hit, and let the Flipside take over!'}]}
 ];
 
 function stationDrop(track){
@@ -376,10 +376,10 @@ function stationDrop(track){
     if(!showOpened){
       showOpened=true;
       if(moxieOn)parts.push({host:'moxie',name:'MOXIE',text:'You have crossed over. This is FlyPZ FM, THE FLIPSIDE. Independent sound, unpredictable energy, and absolutely no background-radio behavior. I am Moxie.'});
-      if(hypeOn)parts.push({host:'hype',name:'HYPE WOMAN',text:'And I am the Hype Woman! We are not here to fill the silence. We are here to make the speakers remember us!'});
+      if(hypeOn)parts.push({host:'hype',name:'DJ FLIP',text:'And I am DJ Flip! We are not here to fill the silence. We are here to make the speakers remember us!'});
     }
     if(moxieOn)parts.push({host:'moxie',name:'MOXIE',text:'In the rotation now: '+title+' by '+artist+'. Let the record speak.'});
-    if(hypeOn&&dropCount%8===0)parts.push({host:'hype',name:'HYPE WOMAN',text:hypeLines[Math.floor(Math.random()*hypeLines.length)]});
+    if(hypeOn&&dropCount%8===0)parts.push({host:'hype',name:'DJ FLIP',text:hypeLines[Math.floor(Math.random()*hypeLines.length)]});
     if(parts.length)speakShow(parts);
   },3200);
 }
@@ -413,9 +413,9 @@ function runCrowdShoutout(){
   const safeMessage=message.replace(/[<>]/g,'');
   const lines=[
     {host:'moxie',name:'MOXIE',text:'A shoutout from the Flipside booth to '+safeMessage+'. We see you, and we appreciate you being part of the frequency.'},
-    {host:'hype',name:'HYPE WOMAN',text:'Make some noise for '+safeMessage+'! You are part of the FlyPZ FM family. Keep that energy up!'}
+    {host:'hype',name:'DJ FLIP',text:'Make some noise for '+safeMessage+'! You are part of the FlyPZ FM family. Keep that energy up!'}
   ].filter(p=>p.host==='moxie'?moxieOn:hypeOn);
-  if(!lines.length){$('shoutoutHint').textContent='TURN ON MOXIE OR HYPE WOMAN TO READ THE SHOUTOUT';return}
+  if(!lines.length){$('shoutoutHint').textContent='TURN ON MOXIE OR DJ FLIP TO READ THE SHOUTOUT';return}
   $('shoutoutHint').textContent='SHOUTOUT ON AIR · '+safeMessage;
   speakShow(lines);
 }
@@ -424,7 +424,7 @@ function loadDedications(){try{const q=JSON.parse(localStorage.getItem('flypz_de
 function saveDedications(){try{localStorage.setItem('flypz_dedications',JSON.stringify(dedicationQueue))}catch{$('dedicationHint').textContent='LOCAL STORAGE UNAVAILABLE · QUEUE MAY NOT PERSIST'}}
 function renderDedications(){const count=dedicationQueue.length;$('dedicationCount').textContent=count+' IN QUEUE';$('dedicationPreview').textContent=count?dedicationQueue.slice(0,3).map((q,i)=>(i+1)+'. '+q.name+' — '+q.track+(q.note?' · “'+q.note+'”':'')).join('\n')+(count>3?'\n+'+(count-3)+' MORE REQUESTS':''):'THE QUEUE IS CLEAR'}
 function addDedication(){const name=$('dedicationName').value.trim().replace(/\s+/g,' ').slice(0,36),track=$('dedicationTrack').value.trim().replace(/\s+/g,' ').slice(0,64),note=$('dedicationNote').value.trim().replace(/\s+/g,' ').slice(0,100);if(!name||!track){$('dedicationHint').textContent='ADD A NAME AND TRACK BEFORE QUEUING';return}if(dedicationQueue.length>=12){$('dedicationHint').textContent='QUEUE FULL · READ OR CLEAR A REQUEST FIRST';return}dedicationQueue.push({name,track,note});saveDedications();renderDedications();$('dedicationName').value='';$('dedicationTrack').value='';$('dedicationNote').value='';$('dedicationHint').textContent='REQUEST ADDED · '+name+' / '+track}
-function readDedication(){if(audio.paused){$('dedicationHint').textContent='START RADIO BEFORE READING A DEDICATION';return}if(showBusy){$('dedicationHint').textContent='THE CURRENT MIC BREAK IS STILL ON AIR';return}if(!dedicationQueue.length){$('dedicationHint').textContent='NO REQUESTS WAITING IN THE QUEUE';return}const q=dedicationQueue[0],lines=[{host:'moxie',name:'MOXIE',text:'A Flipside dedication is coming through from '+q.name+'. The requested track is '+q.track+'. '+(q.note?'And this message is for you: '+q.note+'. ':'')+'Thanks for being part of FlyPZ FM.'},{host:'hype',name:'HYPE WOMAN',text:'Make some noise for '+q.name+'! '+q.track+' is the request, and this one is dedicated to the whole crew!'}].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(!lines.length){$('dedicationHint').textContent='TURN ON MOXIE OR HYPE WOMAN FIRST';return}$('dedicationHint').textContent='NOW READING · '+q.name+' / '+q.track;const started=speakShow(lines,()=>{if(dedicationQueue[0]===q){dedicationQueue.shift();saveDedications();renderDedications()}$('dedicationHint').textContent='DEDICATION READ · '+q.name+' / '+q.track});if(!started)$('dedicationHint').textContent='VOICE UNAVAILABLE · REQUEST KEPT IN QUEUE'}
+function readDedication(){if(audio.paused){$('dedicationHint').textContent='START RADIO BEFORE READING A DEDICATION';return}if(showBusy){$('dedicationHint').textContent='THE CURRENT MIC BREAK IS STILL ON AIR';return}if(!dedicationQueue.length){$('dedicationHint').textContent='NO REQUESTS WAITING IN THE QUEUE';return}const q=dedicationQueue[0],lines=[{host:'moxie',name:'MOXIE',text:'A Flipside dedication is coming through from '+q.name+'. The requested track is '+q.track+'. '+(q.note?'And this message is for you: '+q.note+'. ':'')+'Thanks for being part of FlyPZ FM.'},{host:'hype',name:'DJ FLIP',text:'Make some noise for '+q.name+'! '+q.track+' is the request, and this one is dedicated to the whole crew!'}].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(!lines.length){$('dedicationHint').textContent='TURN ON MOXIE OR DJ FLIP FIRST';return}$('dedicationHint').textContent='NOW READING · '+q.name+' / '+q.track;const started=speakShow(lines,()=>{if(dedicationQueue[0]===q){dedicationQueue.shift();saveDedications();renderDedications()}$('dedicationHint').textContent='DEDICATION READ · '+q.name+' / '+q.track});if(!started)$('dedicationHint').textContent='VOICE UNAVAILABLE · REQUEST KEPT IN QUEUE'}
 function clearDedications(){dedicationQueue=[];saveDedications();renderDedications();$('dedicationHint').textContent='DEDICATION QUEUE CLEARED'}
 function syncAutoDjButton(){const b=$('autoDjToggle');b.textContent='🤖 AUTO DJ · '+(autoDjOn?'ON':'OFF');b.classList.toggle('selected',autoDjOn);b.setAttribute('aria-pressed',String(autoDjOn))}
 function toggleAutoDj(){autoDjOn=!autoDjOn;if(!autoDjOn&&showTimer){clearTimeout(showTimer);showTimer=null}saveDjPrefs();syncAutoDjButton();$('djLine').textContent=autoDjOn?'AUTO DJ ENABLED · ROTATING SEGMENTS RESUME':'AUTO DJ PAUSED · MANUAL BOOTH CONTROLS READY';if(autoDjOn&&!audio.paused)scheduleShowClock()}
@@ -434,7 +434,7 @@ async function syncRundownCloud(push=false){const token=$('rundownToken').value.
 function saveRundown(){try{localStorage.setItem('flypz_rundown',JSON.stringify(rundownQueue))}catch{$('rundownHint').textContent='LOCAL STORAGE UNAVAILABLE · RUNDOWN MAY NOT PERSIST'}}
 function renderRundown(){$('rundownCount').textContent=rundownQueue.length+' CUES';$('rundownPreview').textContent=rundownQueue.length?rundownQueue.slice(0,5).map((x,i)=>(i+1)+'. '+x).join('\n')+(rundownQueue.length>5?'\n+'+(rundownQueue.length-5)+' MORE CUES':''):'THE RUNDOWN IS CLEAR'}
 function addRundownCue(){const cue=$('rundownCue').value.trim().replace(/\s+/g,' ').replace(/[<>]/g,'').slice(0,110);if(!cue){$('rundownHint').textContent='ADD A SHORT CUE FIRST';return}if(rundownQueue.length>=20){$('rundownHint').textContent='RUNDOWN FULL · READ OR CLEAR A CUE FIRST';return}rundownQueue.push(cue);saveRundown();renderRundown();$('rundownCue').value='';$('rundownHint').textContent='CUE ADDED · '+cue;if($('rundownToken').value.trim())syncRundownCloud(true)}
-function readRundownCue(){if(audio.paused){$('rundownHint').textContent='START RADIO BEFORE READING A CUE';return}if(showBusy){$('rundownHint').textContent='CURRENT MIC BREAK IS STILL ON AIR';return}if(!rundownQueue.length){$('rundownHint').textContent='NO PRODUCER CUES WAITING';return}const cue=rundownQueue[0],lines=[{host:'moxie',name:'MOXIE',text:'Producer rundown. Here is what is coming up on the Flipside: '+cue+'. Stay right here.'},{host:'hype',name:'HYPE WOMAN',text:'You heard the cue! Keep that energy up, FlyPZ family!'}].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(!lines.length){$('rundownHint').textContent='TURN ON AT LEAST ONE DJ HOST';return}const ok=speakShow(lines,()=>{if(rundownQueue[0]===cue){rundownQueue.shift();saveRundown();renderRundown();if($('rundownToken').value.trim())syncRundownCloud(true)}$('rundownHint').textContent='CUE READ · '+cue});if(!ok)$('rundownHint').textContent='VOICE UNAVAILABLE · CUE KEPT IN RUNDOWN'}
+function readRundownCue(){if(audio.paused){$('rundownHint').textContent='START RADIO BEFORE READING A CUE';return}if(showBusy){$('rundownHint').textContent='CURRENT MIC BREAK IS STILL ON AIR';return}if(!rundownQueue.length){$('rundownHint').textContent='NO PRODUCER CUES WAITING';return}const cue=rundownQueue[0],lines=[{host:'moxie',name:'MOXIE',text:'Producer rundown. Here is what is coming up on the Flipside: '+cue+'. Stay right here.'},{host:'hype',name:'DJ FLIP',text:'You heard the cue! Keep that energy up, FlyPZ family!'}].filter(p=>p.host==='moxie'?moxieOn:hypeOn);if(!lines.length){$('rundownHint').textContent='TURN ON MOXIE OR DJ FLIP FIRST';return}const ok=speakShow(lines,()=>{if(rundownQueue[0]===cue){rundownQueue.shift();saveRundown();renderRundown();if($('rundownToken').value.trim())syncRundownCloud(true)}$('rundownHint').textContent='CUE READ · '+cue});if(!ok)$('rundownHint').textContent='VOICE UNAVAILABLE · CUE KEPT IN RUNDOWN'}
 function clearRundown(){rundownQueue=[];saveRundown();renderRundown();$('rundownHint').textContent='PRODUCER RUNDOWN CLEARED';if($('rundownToken').value.trim())syncRundownCloud(true)}
 function initProducerBooth(){
   $('addRundownCue').onclick=addRundownCue;$('readRundownCue').onclick=readRundownCue;$('clearRundown').onclick=clearRundown;$('syncRundownCloud').onclick=()=>syncRundownCloud(false);$('pushRundownCloud').onclick=()=>syncRundownCloud(true);loadRundown();$('rundownCue').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addRundownCue()}});
@@ -482,7 +482,7 @@ function runStationId(){
   if(showBusy){$('djLine').textContent='CURRENT SEGMENT IS STILL ON AIR';return}
   const lines=[
     {host:'moxie',name:'MOXIE',text:'This is FlyPZ FM. You are not hearing the usual. You are hearing the Flipside. Independent sound, original attitude, no borrowed frequency.'},
-    {host:'hype',name:'HYPE WOMAN',text:'FlyPZ FM! Turn the dial into a takeover. You are exactly where the energy lives!'}
+    {host:'hype',name:'DJ FLIP',text:'FlyPZ FM! Turn the dial into a takeover. You are exactly where the energy lives!'}
   ].filter(p=>p.host==='moxie'?moxieOn:hypeOn);
   if(lines.length)speakShow(lines);
 }
@@ -491,7 +491,7 @@ function runTrackIntro(){
   if(showBusy){$('djLine').textContent='CURRENT SEGMENT IS STILL ON AIR';return}
   const track=TRACKS[current],lines=[
     {host:'moxie',name:'MOXIE',text:'Coming up in the rotation, '+track.title+' from '+track.artist+'. Stay right here, because the Flipside does not do background noise. We set the mood, then let the music take the wheel.'},
-    {host:'hype',name:'HYPE WOMAN',text:'That is the next sound in the Flipside rotation! Let it hit!'}
+    {host:'hype',name:'DJ FLIP',text:'That is the next sound in the Flipside rotation! Let it hit!'}
   ].filter(p=>p.host==='moxie'?moxieOn:hypeOn);
   if(lines.length)speakShow(lines);
 }
@@ -500,13 +500,13 @@ function initDjControls(){
   populateVoices();if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=populateVoices;
   $('moxieVoice').onchange=e=>{moxieVoiceName=e.target.value;saveDjPrefs()};$('hypeVoice').onchange=e=>{hypeVoiceName=e.target.value;saveDjPrefs()};$('voiceEnergy').value=voiceEnergy;$('voiceEnergy').onchange=e=>{voiceEnergy=e.target.value;saveDjPrefs();$('djLine').textContent='VOICE DELIVERY · '+e.target.options[e.target.selectedIndex].text+' · MIC CHECK COMPLETE'};
   $('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);
-  $('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);
+  $('hypeBtn').textContent='DJ FLIP '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);
   $('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);
   $('moxieBtn').onclick=()=>{moxieOn=!moxieOn;$('moxieBtn').textContent='MOXIE '+(moxieOn?'ON':'OFF');$('moxieBtn').classList.toggle('selected',moxieOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
-  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='HYPE '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
+  $('hypeBtn').onclick=()=>{hypeOn=!hypeOn;$('hypeBtn').textContent='DJ FLIP '+(hypeOn?'ON':'OFF');$('hypeBtn').classList.toggle('selected',hypeOn);if(!moxieOn&&!hypeOn)stopShowVoices();saveDjPrefs()};
   $('scratchBtn').onclick=()=>{scratchOn=!scratchOn;$('scratchBtn').textContent='SCRATCH '+(scratchOn?'ON':'OFF');$('scratchBtn').classList.toggle('selected',scratchOn);if(scratchOn)scheduleScratch();else if(scratchTimer)clearTimeout(scratchTimer);saveDjPrefs()};
-  const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('Moxie checking the mic. You are listening to FlyPZ FM. Stay tuned, trouble is on the way.',false);$('moxieBtn').after(testM);
-  const testH=document.createElement('button');testH.textContent='TEST HYPE';testH.onclick=()=>speakDrop('Everybody make some noise! This is FlyPZ FM! Turn it all the way up!',true);$('hypeBtn').after(testH);
+  const testM=document.createElement('button');testM.textContent='TEST MOXIE';testM.onclick=()=>speakDrop('I am Moxie! Your hype woman on the Flipside. Turn it up and stay with me!',true);$('moxieBtn').after(testM);
+  const testH=document.createElement('button');testH.textContent='TEST DJ FLIP';testH.onclick=()=>speakDrop('DJ Flip checking in! I am your male co-host on FlyPZ FM! Turn it all the way up!',false);$('hypeBtn').after(testH);
 }
 
 function setState(on){started=on;if(on)runEq();else pauseEq();$('statusDot').classList.toggle('active',on);$('miniDot').classList.toggle('active',on);$('statusText').textContent=on?'PLAYER PLAYING · READY FOR LIGHTSTREAM':'PLAYER STOPPED · START WHEN READY';$('statePill').textContent=on?'● PLAYING':'● STANDBY';$('statePill').style.color=on?'var(--green)':'var(--muted)';}
@@ -520,7 +520,7 @@ function update(){if(current<0)return;let t=TRACKS[current];$('currentTitle').te
 function load(i,play=false){if(play)ensureAudioAnalyser();if(i<0||i>=TRACKS.length){$('statusText').textContent='NO TRACK AVAILABLE · CHECK THE MUSIC LIBRARY';return;}current=i;audio.src=TRACKS[i].url;audio.load();update();if(play){audio.play().then(()=>{setState(true);stationDrop(TRACKS[i]);}).catch(()=>{setState(false);$('statusText').textContent='TAP PLAY TO ALLOW AUDIO';});}}
 function next(){if(current<0){load(0);return}let i;if(shuffle){let pool=TRACKS.map((_,n)=>n).filter(n=>n!==current);i=pool[Math.floor(Math.random()*pool.length)]}else{i=current+1;if(i>=TRACKS.length)i=0}scratch();load(i,true)}
 function prev(){if(current<0){load(0);return}if(audio.currentTime>3){audio.currentTime=0;return}scratch();load(current>0?current-1:TRACKS.length-1,true)}
-function start(){ensureAudioAnalyser();if(current<0)load(0,true);else audio.play().then(()=>{setState(true);scheduleShowClock();if(moxieOn||hypeOn)speakShow([{host:'moxie',name:'MOXIE',text:'We are back on the air. FlyPZ dot F M. Welcome to the Flipside.'},{host:'hype',name:'HYPE WOMAN',text:'Turn it up! The show is yours!' }].filter(p=>p.host==='moxie'?moxieOn:hypeOn))}).catch(()=>setState(false))}
+function start(){ensureAudioAnalyser();if(current<0)load(0,true);else audio.play().then(()=>{setState(true);scheduleShowClock();if(moxieOn||hypeOn)speakShow([{host:'moxie',name:'MOXIE',text:'We are back on the air. FlyPZ dot F M. Welcome to the Flipside.'},{host:'hype',name:'DJ FLIP',text:'Turn it up! The show is yours!' }].filter(p=>p.host==='moxie'?moxieOn:hypeOn))}).catch(()=>setState(false))}
 function stop(){audio.pause();audio.currentTime=0;setState(false);update()}
 $('startBtn').onclick=()=>started?stop():start();$('toggleBtn').onclick=()=>audio.paused?start():(audio.pause(),update());$('miniPlay').onclick=()=>audio.paused?start():(audio.pause(),update());$('nextBtn').onclick=next;$('prevBtn').onclick=prev;$('shuffleBtn').onclick=()=>{shuffle=!shuffle;$('shuffleBtn').style.borderColor=shuffle?'var(--gold)':'var(--line)'};$('repeatBtn').onclick=()=>{repeat=!repeat;$('repeatBtn').style.borderColor=repeat?'var(--gold)':'var(--line)'};
 if(!localStorage.getItem('flypz_dj_prefs'))audio.volume=.8;$('volume').value=String(audio.volume);$('volume').oninput=e=>{const level=Number(e.target.value);if(showBusy){duckedVolume=level;audio.volume=Math.min(level,.10)}else audio.volume=level;saveDjPrefs()};
