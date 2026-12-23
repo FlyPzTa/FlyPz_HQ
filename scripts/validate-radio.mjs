@@ -44,6 +44,8 @@ if (!player.includes("navigator.mediaSession") || !player.includes("prefers-redu
 if (!player.includes("if(playing&&!document.hidden&&!reducedMotion.matches)eqFrame=requestAnimationFrame(drawEq)") || player.includes("spectrumData.slice(0,12).reduce")) fail("EQ must sleep while stopped and reuse one low-frequency analysis per frame");
 if (!player.includes("body:not(.is-playing)::before") || !player.includes("body:not(.is-playing) .panel::before") || !player.includes("body.is-playing .panel::before")) fail("studio visual animations must pause in standby and resume only during playback");
 if (!player.includes("voiceEnergy") || !player.includes("THE CROWD CHECK-IN") || !player.includes("./call-in.html")) fail("energetic DJ delivery or audience participation features are missing");
+if (!player.includes("function spokenBrandText(value)") || !player.includes(".replace(/\\bFlyPzyde\\b/gi,'Flip-side')") || !player.includes(".replace(/\\bFlyPZ\\b/gi,'Flips')") || !player.includes("spokenBrandText(part.text)")) fail("spoken FlyPZ and FlyPzyde pronunciation corrections are missing");
+if (!player.includes("naturalPattern=/natural|neural|online|premium|enhanced|studio|google us english/i") || !player.includes("roboticPattern=/compact|espeak|festival|robot|synthetic/i")) fail("natural DJ voice prioritization is missing");
 checkScript(playerMatch[1], "player");
 const addMusic = read("radio/add-track.html");
 const addStart = addMusic.indexOf("<script>");
