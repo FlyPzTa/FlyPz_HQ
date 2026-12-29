@@ -551,7 +551,7 @@ async function refreshLibrary(silent=false){
       current=currentId?TRACKS.findIndex(t=>t.id===currentId):current;
       order=TRACKS.map((_,i)=>i);
       render();update();
-      if(!silent&&added.length)$('djLine').textContent=added.length+' NEW TRACK'+(added.length===1?'':'S')+' ADDED TO THE FLIPSIDE LIBRARY';
+      if(added.length)$('djLine').textContent=added.length+' NEW TRACK'+(added.length===1?'':'S')+' ADDED · OPEN THE COMMUNITY FILTER';
     }
     return added.length;
   }catch(error){if(!silent)$('djLine').textContent='LIBRARY REFRESH · '+error.message;return 0;}
