@@ -188,7 +188,7 @@ export default {
       if (!(file instanceof File) || !file.size || file.size > 20 * 1024 * 1024) return json({ error: "Choose an audio file up to 20 MB." }, 400, headers);
       if (!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) return json({ error: "Supported formats: MP3, M4A, WAV, OGG, AAC and FLAC." }, 400, headers);
       let duration = Number(form.get("duration"));
-      if (!Number.isInteger(duration) || duration < 1 || duration > 7200) duration = 0;
+      if (!Number.isInteger(duration) || duration < 1 || duration > 7200) return json({ error: "Enter the track length in seconds. It is usually detected automatically." }, 400, headers);
       let verified = false;
       try { verified = await verifyCommunityTurnstile(token, request, env); } catch {}
       if (!verified) return json({ error: "Complete the security check, then submit again." }, 403, headers);
