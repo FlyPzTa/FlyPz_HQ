@@ -202,7 +202,7 @@ export default {
         await Promise.all([file.stream().pipeTo(fixed.writable), putPromise]);
         const stored = await env.BUCKET.head(audioKey);
         if (!stored || stored.size !== file.size) throw new Error("Audio verification failed.");
-        const record = { id, title, artist: creator, creator, prompt, duration, key: audioKey, bytes: file.size, contentType, status: "pending", submittedAt: new Date().toISOString(), broadcastConsent: true };
+        const record = { id, title, artist: creator, creator, prompt, duration, key: audioKey, originalName: file.name, bytes: file.size, contentType, status: "pending", submittedAt: new Date().toISOString(), broadcastConsent: true };
         await env.BUCKET.put("community-pending/records/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
         return json({ ok: true, message: "Song submitted for review. It will not play on air until approved.", submission: { id, title, creator, status: "pending" } }, 202, headers);
       } catch (error) {
@@ -245,7 +245,7 @@ export default {
       }
       const pendingAudio = await env.BUCKET.get(record.key);
       if (!pendingAudio) return json({ error: "The submitted audio file is missing." }, 404, headers);
-      const finalKey = "tracks/" + crypto.randomUUID() + "-" + safeName(record.title + ".mp3");
+      const finalKey = "tracks/" + crypto.randomUUID() + "-" + safeName(record.originalName || record.title + ".mp3");
       try {
         await env.BUCKET.put(finalKey, pendingAudio.body, { httpMetadata: { contentType: record.contentType || "audio/mpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { communitySubmissionId: id, creator: record.creator } });
         const audioUrl = new URL("/audio/" + finalKey, request.url).toString();
