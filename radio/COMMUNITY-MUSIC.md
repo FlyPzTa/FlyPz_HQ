@@ -7,6 +7,7 @@
 4. The Worker stores the audio and metadata under `community-pending/` in R2. Pending tracks are not public and are not in the radio playlist.
 5. The owner opens `radio/community-admin.html`, enters the existing private `UPLOAD_TOKEN`, and approves or declines.
 6. Approval copies the audio into `tracks/`, appends it to `radio/playlist.json`, and the existing GitHub Pages publishing workflow updates the player. Decline deletes the pending audio.
+7. While the player tab is visible, FLYPZ.fm refreshes the playlist every 60 seconds. The producer can choose the `COMMUNITY` filter and play approved viewer tracks through the same player tab captured by Lightstream.
 
 ## Security and launch gate
 
