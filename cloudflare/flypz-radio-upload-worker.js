@@ -246,21 +246,27 @@ export default {
       const pendingAudio = await env.BUCKET.get(record.key);
       if (!pendingAudio) return json({ error: "The submitted audio file is missing." }, 404, headers);
       const finalKey = "tracks/" + crypto.randomUUID() + "-" + safeName(record.originalName || record.title + ".mp3");
+      let saved;
       try {
         await env.BUCKET.put(finalKey, pendingAudio.body, { httpMetadata: { contentType: record.contentType || "audio/mpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { communitySubmissionId: id, creator: record.creator } });
         const audioUrl = new URL("/audio/" + finalKey, request.url).toString();
-        const saved = await appendToPlaylist(env, { title: record.title, artist: record.creator, duration: record.duration || 1, url: audioUrl, source: "community" });
-        record.status = "approved";
-        record.track = saved.entry;
-        record.reviewedAt = new Date().toISOString();
-        await env.BUCKET.put("community-reviewed/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
-        await env.BUCKET.delete(record.key);
-        await env.BUCKET.delete(recordKey);
-        return json({ ok: true, status: "approved", track: saved.entry, message: "Approved song added to the official playlist." }, 200, headers);
+        saved = await appendToPlaylist(env, { title: record.title, artist: record.creator, duration: record.duration, url: audioUrl, source: "community" });
       } catch (error) {
         await env.BUCKET.delete(finalKey).catch(() => {});
         return json({ error: error.message || "Song could not be approved." }, 502, headers);
       }
+      record.status = "approved";
+      record.track = saved.entry;
+      record.reviewedAt = new Date().toISOString();
+      let cleanupWarning = "";
+      try {
+        await env.BUCKET.put("community-reviewed/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+        await env.BUCKET.delete(record.key);
+        await env.BUCKET.delete(recordKey);
+      } catch {
+        cleanupWarning = "The song is live; pending review cleanup will need a retry.";
+      }
+      return json({ ok: true, status: "approved", track: saved.entry, warning: cleanupWarning, message: "Approved song added to the official playlist." }, 200, headers);
     }
 
     if (url.pathname === "/api/requests" || /^\/api\/requests\//.test(url.pathname) || url.pathname === "/api/rundown") {
