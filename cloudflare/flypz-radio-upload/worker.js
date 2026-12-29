@@ -6,16 +6,16 @@ function cors(request) {
   const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://flypzta.github.io";
   return { "access-control-allow-origin": allowed, "access-control-allow-methods": "GET,HEAD,POST,PATCH,PUT,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization,Range", "access-control-expose-headers": "Content-Length,Content-Range,Accept-Ranges", "vary": "Origin" };
 }
-async function requestRateAllowed(request, env) {
+async function requestRateAllowed(request, env, prefix = "request-limits", maxCount = 3) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-  const key = "request-limits/" + hash + ".json";
+  const key = prefix + "/" + hash + ".json";
   const hour = Math.floor(Date.now() / 3600000);
   const prior = await env.BUCKET.get(key);
   let record = { hour, count: 0 };
   if (prior) { try { const parsed = await prior.json(); if (parsed.hour === hour) record = parsed; } catch {} }
-  if (record.count >= 3) return false;
+  if (record.count >= maxCount) return false;
   record.count++;
   await env.BUCKET.put(key, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
   return true;
@@ -88,6 +88,20 @@ async function handleListenerRequest(request, env, url, headers) {
   }
   return null;
 }
+
+async function verifyCommunityTurnstile(token, request, env) {
+  if (!env.TURNSTILE_SECRET || !token) return false;
+  const form = new FormData();
+  form.append("secret", env.TURNSTILE_SECRET);
+  form.append("response", token);
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.append("remoteip", ip);
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+  if (!response.ok) return false;
+  const result = await response.json();
+  return result.success === true && result.action === "community_song_submit" && result.hostname === "flypzta.github.io";
+}
+
 function safeName(name) {
   const ext = (name.match(/\.[a-z0-9]{2,5}$/i) || [".mp3"])[0].toLowerCase();
   const base = name.replace(/\.[^.]+$/, "").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "untitled";
@@ -153,6 +167,102 @@ export default {
         return json({ ok: false, workerReady: true, storageReady: !!env.BUCKET, githubReady: false, uploadAuthReady: !!env.UPLOAD_TOKEN, message: "Connection check failed safely: " + String(error.message || "unknown error").slice(0, 140) }, 503, headers);
       }
     }
+
+    if (request.method === "GET" && url.pathname === "/api/community/status") {
+      return json({ ok: true, ready: !!env.TURNSTILE_SECRET, sitekey: "0x4AAAAAAHHqKYY-1VQXt3Lf", maxUploadBytes: 20 * 1024 * 1024, message: env.TURNSTILE_SECRET ? "Community submissions are open." : "Community submissions are temporarily closed while upload security is finalized." }, 200, headers);
+    }
+    if (request.method === "POST" && url.pathname === "/api/community/submit") {
+      if (!ALLOWED_ORIGINS.has(request.headers.get("Origin") || "")) return json({ error: "Submit from the official FLYPZ.fm community studio." }, 403, headers);
+      if (!env.TURNSTILE_SECRET) return json({ error: "Community submissions are not open yet. Please try again soon." }, 503, headers);
+      if (!request.headers.get("content-type")?.includes("multipart/form-data")) return json({ error: "Use the community song submission form." }, 415, headers);
+      let form;
+      try { form = await request.formData(); } catch { return json({ error: "Submission could not be read." }, 400, headers); }
+      if (String(form.get("website") || "").trim()) return json({ ok: true, message: "Thanks. Your song was received for review." }, 202, headers);
+      const title = cleanRequestText(form.get("title"), 100);
+      const creator = cleanRequestText(form.get("creator"), 36);
+      const prompt = cleanRequestText(form.get("prompt"), 500);
+      const file = form.get("file");
+      const consent = form.get("broadcastConsent") === "yes";
+      const token = String(form.get("cf-turnstile-response") || "");
+      if (!title || title.length < 2 || !creator || creator.length < 2 || !consent) return json({ error: "Add a song title, creator name and broadcast permission." }, 400, headers);
+      if (!(file instanceof File) || !file.size || file.size > 20 * 1024 * 1024) return json({ error: "Choose an audio file up to 20 MB." }, 400, headers);
+      if (!/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) return json({ error: "Supported formats: MP3, M4A, WAV, OGG, AAC and FLAC." }, 400, headers);
+      let duration = Number(form.get("duration"));
+      if (!Number.isInteger(duration) || duration < 1 || duration > 7200) duration = 0;
+      let verified = false;
+      try { verified = await verifyCommunityTurnstile(token, request, env); } catch {}
+      if (!verified) return json({ error: "Complete the security check, then submit again." }, 403, headers);
+      if (!await requestRateAllowed(request, env, "community-rate-limits", 2)) return json({ error: "Submission limit reached for this connection. Please try again later." }, 429, headers);
+      const id = Date.now().toString(36) + "-" + crypto.randomUUID();
+      const audioKey = "community-pending/audio/" + id + "-" + safeName(file.name);
+      const contentType = file.type && file.type.startsWith("audio/") ? file.type : "audio/mpeg";
+      try {
+        const fixed = new FixedLengthStream(file.size);
+        const putPromise = env.BUCKET.put(audioKey, fixed.readable, { httpMetadata: { contentType }, customMetadata: { submittedBy: creator, submissionId: id } });
+        await Promise.all([file.stream().pipeTo(fixed.writable), putPromise]);
+        const stored = await env.BUCKET.head(audioKey);
+        if (!stored || stored.size !== file.size) throw new Error("Audio verification failed.");
+        const record = { id, title, artist: creator, creator, prompt, duration, key: audioKey, bytes: file.size, contentType, status: "pending", submittedAt: new Date().toISOString(), broadcastConsent: true };
+        await env.BUCKET.put("community-pending/records/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+        return json({ ok: true, message: "Song submitted for review. It will not play on air until approved.", submission: { id, title, creator, status: "pending" } }, 202, headers);
+      } catch (error) {
+        await env.BUCKET.delete(audioKey).catch(() => {});
+        return json({ error: error.message || "Song could not be submitted." }, 502, headers);
+      }
+    }
+    if (url.pathname === "/api/community/review" && request.method === "GET") {
+      if (!env.UPLOAD_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.UPLOAD_TOKEN) return json({ error: "Producer access required." }, 401, headers);
+      const listed = await env.BUCKET.list({ prefix: "community-pending/records/", limit: 100 });
+      const submissions = [];
+      for (const object of listed.objects) {
+        const stored = await env.BUCKET.get(object.key);
+        if (!stored) continue;
+        try { submissions.push(await stored.json()); } catch {}
+      }
+      submissions.sort((a,b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+      return json({ ok: true, submissions, truncated: listed.truncated }, 200, headers);
+    }
+    const communityReviewMatch = url.pathname.match(/^\/api\/community\/review\/([a-z0-9-]+)$/);
+    if (communityReviewMatch && request.method === "PATCH") {
+      if (!env.UPLOAD_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.UPLOAD_TOKEN) return json({ error: "Producer access required." }, 401, headers);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Review action could not be read." }, 400, headers); }
+      if (!["approve", "reject"].includes(body.action)) return json({ error: "Choose approve or reject." }, 400, headers);
+      const id = communityReviewMatch[1];
+      const recordKey = "community-pending/records/" + id + ".json";
+      const storedRecord = await env.BUCKET.get(recordKey);
+      if (!storedRecord) return json({ error: "Submission not found or already reviewed." }, 404, headers);
+      let record;
+      try { record = await storedRecord.json(); } catch { return json({ error: "Submission record is damaged." }, 500, headers); }
+      if (record.status !== "pending") return json({ error: "This submission has already been reviewed." }, 409, headers);
+      if (body.action === "reject") {
+        await env.BUCKET.delete(record.key);
+        record.status = "rejected";
+        record.reviewedAt = new Date().toISOString();
+        await env.BUCKET.put("community-reviewed/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+        await env.BUCKET.delete(recordKey);
+        return json({ ok: true, status: "rejected", message: "Submission declined and pending audio deleted." }, 200, headers);
+      }
+      const pendingAudio = await env.BUCKET.get(record.key);
+      if (!pendingAudio) return json({ error: "The submitted audio file is missing." }, 404, headers);
+      const finalKey = "tracks/" + crypto.randomUUID() + "-" + safeName(record.title + ".mp3");
+      try {
+        await env.BUCKET.put(finalKey, pendingAudio.body, { httpMetadata: { contentType: record.contentType || "audio/mpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { communitySubmissionId: id, creator: record.creator } });
+        const audioUrl = new URL("/audio/" + finalKey, request.url).toString();
+        const saved = await appendToPlaylist(env, { title: record.title, artist: record.creator, duration: record.duration || 1, url: audioUrl });
+        record.status = "approved";
+        record.track = saved.entry;
+        record.reviewedAt = new Date().toISOString();
+        await env.BUCKET.put("community-reviewed/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+        await env.BUCKET.delete(record.key);
+        await env.BUCKET.delete(recordKey);
+        return json({ ok: true, status: "approved", track: saved.entry, message: "Approved song added to the official playlist." }, 200, headers);
+      } catch (error) {
+        await env.BUCKET.delete(finalKey).catch(() => {});
+        return json({ error: error.message || "Song could not be approved." }, 502, headers);
+      }
+    }
+
     if (url.pathname === "/api/requests" || /^\/api\/requests\//.test(url.pathname) || url.pathname === "/api/rundown") {
       const handled = await handleListenerRequest(request, env, url, headers);
       if (handled) return handled;
