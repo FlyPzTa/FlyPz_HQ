@@ -126,7 +126,7 @@ async function appendToPlaylist(env, track) {
   const numbers = tracks.map(t => Number(String(t.id || "").match(/^track-(\d+)$/)?.[1])).filter(Number.isFinite);
   if (numbers.length !== tracks.length) throw new Error("Existing track IDs need review; no catalogue changes were made.");
   const next = "track-" + String(Math.max(0, ...numbers) + 1).padStart(3, "0");
-  const entry = { id: next, title: track.title, artist: track.artist, duration: track.duration, url: track.url };
+  const entry = { id: next, title: track.title, artist: track.artist, duration: track.duration, url: track.url, ...(track.source ? { source: track.source } : {}) };
   tracks.push(entry);
   const content = encodeBase64(JSON.stringify(tracks, null, 2) + "\n");
   const update = await fetch(api, { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ message: "Add " + entry.title + " to FlyPZ.fm rotation", content, sha: file.sha, branch: "main" }) });
@@ -249,7 +249,7 @@ export default {
       try {
         await env.BUCKET.put(finalKey, pendingAudio.body, { httpMetadata: { contentType: record.contentType || "audio/mpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { communitySubmissionId: id, creator: record.creator } });
         const audioUrl = new URL("/audio/" + finalKey, request.url).toString();
-        const saved = await appendToPlaylist(env, { title: record.title, artist: record.creator, duration: record.duration || 1, url: audioUrl });
+        const saved = await appendToPlaylist(env, { title: record.title, artist: record.creator, duration: record.duration || 1, url: audioUrl, source: "community" });
         record.status = "approved";
         record.track = saved.entry;
         record.reviewedAt = new Date().toISOString();
