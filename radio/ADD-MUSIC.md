@@ -6,6 +6,8 @@ The official uploader is [Add Music](https://flypzta.github.io/FlyPz_HQ/radio/ad
 
 Once the one-time Cloudflare connection is configured:
 
+Before uploading, use **TEST LIVE CONNECTION** on the Add Music page. It checks that the live Worker can reach the official GitHub playlist, read a sample track from private R2 storage, and see the upload-auth secret. It never displays or saves either private secret.
+
 1. Drop an audio file onto the page (MP3 recommended; up to 100 MB).
 2. The filename becomes the suggested title, and the audio duration is detected.
 3. Edit the title, artist, or duration however you want.

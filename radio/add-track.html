@@ -36,6 +36,8 @@
 <label for="workerUrl">Cloudflare Worker URL</label><input id="workerUrl" type="url" placeholder="https://flypz-radio-upload.YOUR-SUBDOMAIN.workers.dev">
 <label for="token">Private upload password</label><input id="token" type="password" autocomplete="off" placeholder="Enter the UPLOAD_TOKEN you set in Cloudflare">
 <button id="saveConnection">SAVE WORKER ADDRESS</button>
+<button id="checkConnection" type="button">TEST LIVE CONNECTION</button>
+<div class="status" id="healthStatus" aria-live="polite">Connection status has not been checked yet.</div>
 <span class="small" id="connectionStatus"></span>
 </details>
 <a class="link" href="https://github.com/FlyPzTa/FlyPz_HQ/blob/main/cloudflare/FLYPZ-RADIO-UPLOADER-SETUP.md" target="_blank" rel="noopener">OPEN ONE-TIME SETUP GUIDE ↗</a>
@@ -98,6 +100,19 @@ input.addEventListener('change',()=>stage(input.files?.[0]));
 ['dragleave','drop'].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.remove('drag')}));
 zone.addEventListener('drop',e=>stage(e.dataTransfer?.files?.[0]));
 ['title','artist','duration','workerUrl','token'].forEach(id=>$(id).addEventListener('input',refreshButton));
+async function checkLiveConnection(){
+ const status=$('healthStatus');const button=$('checkConnection');button.disabled=true;status.textContent='Checking Worker, private R2 storage and the official GitHub playlist…';
+ try{
+  let endpoint;try{endpoint=new URL($('workerUrl').value.trim())}catch{throw new Error('Enter the official FlyPZ.fm Worker address first.')}
+  if(endpoint.origin!=='https://flypz-radio-upload.dylan-hanigan1993.workers.dev')throw new Error('Use the official FlyPZ.fm Worker address.');
+  const response=await fetch(new URL('/api/health',endpoint.origin),{cache:'no-store'});
+  const data=await response.json().catch(()=>({message:'The health check returned an unreadable response.'}));
+  if(!response.ok||!data.ok)throw new Error(data.message||'One or more private connections are not ready.');
+  status.textContent='✓ LIVE · '+data.activeTracks+' tracks · R2 sample verified · GitHub playlist connected · upload authentication ready.';
+ }catch(error){status.textContent='⚠ '+(error.message||'Connection check failed.');}
+ finally{button.disabled=false;}
+}
+$('checkConnection').onclick=checkLiveConnection;
 $('saveConnection').onclick=()=>{let u;try{u=new URL($('workerUrl').value.trim())}catch{}if(!u||u.origin!=='https://flypz-radio-upload.dylan-hanigan1993.workers.dev'){$('connectionStatus').textContent='Use the official FlyPZ.fm upload Worker address.';return}localStorage.setItem('flypz_radio_worker_url',u.origin);$('workerUrl').value=u.origin;$('connectionStatus').textContent='Worker address saved on this device. Upload password is not stored.';refreshButton()};
 $('upload').onclick=async()=>{
  if(busy)return;
