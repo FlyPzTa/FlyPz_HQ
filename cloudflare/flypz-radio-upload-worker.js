@@ -126,7 +126,9 @@ async function appendToPlaylist(env, track) {
   const numbers = tracks.map(t => Number(String(t.id || "").match(/^track-(\d+)$/)?.[1])).filter(Number.isFinite);
   if (numbers.length !== tracks.length) throw new Error("Existing track IDs need review; no catalogue changes were made.");
   const next = "track-" + String(Math.max(0, ...numbers) + 1).padStart(3, "0");
-  const entry = { id: next, title: track.title, artist: track.artist, duration: track.duration, url: track.url, ...(track.source ? { source: track.source } : {}) };
+  const existing = track.submissionId ? tracks.find(t => t.submissionId === track.submissionId) : null;
+  if (existing) return { entry: existing, publication: "already-published" };
+  const entry = { id: next, title: track.title, artist: track.artist, duration: track.duration, url: track.url, ...(track.source ? { source: track.source } : {}), ...(track.submissionId ? { submissionId: track.submissionId } : {}) };
   tracks.push(entry);
   const content = encodeBase64(JSON.stringify(tracks, null, 2) + "\n");
   const update = await fetch(api, { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ message: "Add " + entry.title + " to FlyPZ.fm rotation", content, sha: file.sha, branch: "main" }) });
@@ -217,7 +219,7 @@ export default {
       for (const object of listed.objects) {
         const stored = await env.BUCKET.get(object.key);
         if (!stored) continue;
-        try { submissions.push(await stored.json()); } catch {}
+        try { { const item = await stored.json(); if (item.status === "pending") submissions.push(item); } } catch {}
       }
       submissions.sort((a,b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
       return json({ ok: true, submissions, truncated: listed.truncated }, 200, headers);
@@ -250,7 +252,8 @@ export default {
       try {
         await env.BUCKET.put(finalKey, pendingAudio.body, { httpMetadata: { contentType: record.contentType || "audio/mpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { communitySubmissionId: id, creator: record.creator } });
         const audioUrl = new URL("/audio/" + finalKey, request.url).toString();
-        saved = await appendToPlaylist(env, { title: record.title, artist: record.creator, duration: record.duration, url: audioUrl, source: "community" });
+        saved = await appendToPlaylist(env, { title: record.title, artist: record.creator, duration: record.duration, url: audioUrl, source: "community", submissionId: id });
+        if (saved.entry.url !== audioUrl) await env.BUCKET.delete(finalKey).catch(() => {});
       } catch (error) {
         await env.BUCKET.delete(finalKey).catch(() => {});
         return json({ error: error.message || "Song could not be approved." }, 502, headers);
@@ -260,6 +263,7 @@ export default {
       record.reviewedAt = new Date().toISOString();
       let cleanupWarning = "";
       try {
+        await env.BUCKET.put(recordKey, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
         await env.BUCKET.put("community-reviewed/" + id + ".json", JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
         await env.BUCKET.delete(record.key);
         await env.BUCKET.delete(recordKey);
