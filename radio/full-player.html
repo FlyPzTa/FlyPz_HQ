@@ -557,7 +557,7 @@ async function refreshLibrary(silent=false){
   }catch(error){if(!silent)$('djLine').textContent='LIBRARY REFRESH · '+error.message;return 0;}
 }
 $('refreshLibrary')?.addEventListener('click',()=>refreshLibrary(false));
-setInterval(()=>refreshLibrary(true),60000);
+setInterval(()=>{if(!document.hidden)refreshLibrary(true)},60000);
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function syncMediaSession(){if(!('mediaSession'in navigator))return;const t=TRACKS[current];if(t&&'MediaMetadata'in window)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:'FlyPZ.fm · The Flipside'});navigator.mediaSession.playbackState=audio.paused?'paused':'playing'}
