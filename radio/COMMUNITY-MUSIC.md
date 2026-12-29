@@ -9,11 +9,14 @@
 6. Approval copies the audio into `tracks/`, appends it to `radio/playlist.json`, and the existing GitHub Pages publishing workflow updates the player. Decline deletes the pending audio.
 
 ## Security and launch gate
+
+The community front end and Worker source are committed to GitHub. The live Worker still needs the updated source deployed before the new community endpoints exist. The Turnstile widget has been created, but the production Worker secret binding must also be added before submissions can open.
 - Turnstile widget: FLYPZ.fm Community Song Submissions
 - Hostname: `flypzta.github.io`
 - Mode: Managed
 - Site key: `0x4AAAAAAHHqKYY-1VQXt3Lf`
 - Worker secret required: `TURNSTILE_SECRET` (must be configured as a Cloudflare Worker secret; never place it in GitHub or browser code).
+- Deployment checklist: deploy `cloudflare/flypz-radio-upload-worker.js` to the existing `flypz-radio-upload` Worker while preserving `BUCKET`, `GITHUB_TOKEN`, and `UPLOAD_TOKEN`; add the Turnstile widget's secret as `TURNSTILE_SECRET`; then confirm `GET /api/community/status` returns `ready: true`.
 - Public uploads are capped at 20 MB, limited to two per IP per hour, and require server-side Turnstile verification.
 - Uploads are private until producer approval. The review endpoint requires the existing `UPLOAD_TOKEN`.
 - The public endpoint fails closed while `TURNSTILE_SECRET` is absent. This is intentional; do not remove the check or use a public test secret in production.
