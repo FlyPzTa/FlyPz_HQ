@@ -129,6 +129,30 @@ export default {
     const url = new URL(request.url);
     const headers = cors(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (request.method === "GET" && url.pathname === "/api/health") {
+      try {
+        if (!env.BUCKET || !env.GITHUB_TOKEN) return json({ ok: false, workerReady: true, storageReady: !!env.BUCKET, githubReady: !!env.GITHUB_TOKEN, uploadAuthReady: !!env.UPLOAD_TOKEN, message: "A required private connection is not configured." }, 503, headers);
+        const api = "https://api.github.com/repos/FlyPzTa/FlyPZ_HQ/contents/radio/playlist.json";
+        const githubHeaders = { "authorization": "Bearer " + env.GITHUB_TOKEN, "accept": "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "FlyPZ-FM-Health-Check" };
+        const response = await fetch(api + "?ref=main", { headers: githubHeaders });
+        if (!response.ok) return json({ ok: false, workerReady: true, storageReady: !!env.BUCKET, githubReady: false, uploadAuthReady: !!env.UPLOAD_TOKEN, message: "The official playlist could not be reached from the uploader." }, 503, headers);
+        const file = await response.json();
+        const binary = atob(String(file.content || "").replace(/\s/g, ""));
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+        const tracks = JSON.parse(new TextDecoder().decode(bytes));
+        if (!Array.isArray(tracks) || !tracks.length) return json({ ok: false, workerReady: true, storageReady: false, githubReady: true, uploadAuthReady: !!env.UPLOAD_TOKEN, message: "The official playlist is empty or invalid." }, 503, headers);
+        const audio = new URL(String(tracks[0].url || ""));
+        if (audio.origin !== url.origin || !audio.pathname.startsWith("/audio/tracks/")) throw new Error("Playlist sample URL is not a FlyPZ.fm audio object.");
+        const key = decodeURIComponent(audio.pathname.slice(7));
+        if (!key.startsWith("tracks/") || key.includes("..") || key.includes(String.fromCharCode(92))) throw new Error("Playlist sample key is invalid.");
+        const stored = await env.BUCKET.head(key);
+        const storageReady = !!stored;
+        const ok = storageReady && !!env.UPLOAD_TOKEN;
+        return json({ ok, workerReady: true, storageReady, githubReady: true, uploadAuthReady: !!env.UPLOAD_TOKEN, activeTracks: tracks.length, sampleTrackVerified: storageReady, checkedAt: new Date().toISOString(), message: ok ? "Uploader, private storage and official playlist are connected." : "The playlist is reachable, but the sample audio object or upload password is missing." }, ok ? 200 : 503, headers);
+      } catch (error) {
+        return json({ ok: false, workerReady: true, storageReady: !!env.BUCKET, githubReady: false, uploadAuthReady: !!env.UPLOAD_TOKEN, message: "Connection check failed safely: " + String(error.message || "unknown error").slice(0, 140) }, 503, headers);
+      }
+    }
     if (url.pathname === "/api/requests" || /^\/api\/requests\//.test(url.pathname) || url.pathname === "/api/rundown") {
       const handled = await handleListenerRequest(request, env, url, headers);
       if (handled) return handled;
