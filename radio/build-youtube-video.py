@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build a YouTube-ready FLYPZ FM compilation from the existing public radio catalogue.
+"""Build a YouTube-ready FLYPZ FM compilation from the official radio catalogue.
 
-By default this includes only tracks credited exactly to FlyPzTa. This avoids
-repackaging community artists' music without separately confirming permissions.
+Only tracks credited exactly to FlyPzTa are included by default, so community
+artists' music is not repackaged without separately confirming permissions.
 Requires Python 3 and ffmpeg.
 """
 import json
-import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -28,41 +28,46 @@ def fetch(url, destination):
             target.write(chunk)
 
 def main():
-    if not shutil_which("ffmpeg"):
-        sys.exit("ffmpeg is required. Install it first with: sudo apt install ffmpeg")
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg is required. Install it with: sudo apt install ffmpeg")
     WORK.mkdir(exist_ok=True)
     AUDIO.mkdir(exist_ok=True)
     catalogue = WORK / "playlist.json"
     print("Reading the official FLYPZ FM playlist...")
     fetch(PLAYLIST_URL, catalogue)
     tracks = json.loads(catalogue.read_text(encoding="utf-8"))
-    tracks = [t for t in tracks if str(t.get("artist", "")).strip().casefold() == "flypzta" and t.get("url", "").startswith("https://")]
+    tracks = [
+        t for t in tracks
+        if str(t.get("artist", "")).strip().casefold() == "flypzta"
+        and str(t.get("url", "")).startswith("https://")
+    ]
     if not tracks:
         sys.exit("No tracks credited exactly to FlyPzTa were found; nothing was built.")
-    print(f"Preparing {len(tracks)} FlyPzTa tracks (community-credited tracks are excluded).")
+    print(f"Preparing {len(tracks)} FlyPzTa tracks; community-credited tracks are excluded.")
     concat = WORK / "audio-list.txt"
     entries = []
     for index, track in enumerate(tracks, 1):
-        ext = ".mp3"
-        path = AUDIO / f"{index:03d}{ext}"
+        path = AUDIO / f"{index:03d}.mp3"
         if not path.exists() or path.stat().st_size < 1024:
             print(f"[{index}/{len(tracks)}] Downloading: {track.get('title', 'Untitled')}")
             fetch(track["url"], path)
-        entries.append("file '" + str(path.resolve()).replace("'", "'\\''") + "'")
-    concat.write_text("\\n".join(entries) + "\\n", encoding="utf-8")
-    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    if not pathlib.Path(font).exists():
-        font = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
-    if not pathlib.Path(font).exists():
-        sys.exit("A standard system font was not found. Install fonts-dejavu-core and rerun.")
+        entries.append(f"file '{path.resolve()}'")
+    concat.write_text("\n".join(entries) + "\n", encoding="utf-8")
+    font_candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    ]
+    font = next((p for p in font_candidates if pathlib.Path(p).exists()), None)
+    if not font:
+        sys.exit("Install a standard font with: sudo apt install fonts-dejavu-core")
     print("Rendering the 1080p FLYPZ FM video. This may take a while...")
     graph = (
         "[0:a]showwaves=s=1600x260:mode=cline:rate=30:colors=0x35e6e2[wave];"
         "[1:v][wave]overlay=(W-w)/2:520,"
         f"drawtext=fontfile='{font}':text='FLYPZ FM':fontcolor=white:fontsize=112:x=(w-text_w)/2:y=245,"
-        f"drawtext=fontfile='{font}':text='ORIGINAL MUSIC  |  LIVE FROM THE FLIPSIDE':fontcolor=0x8ffbf3:fontsize= thirty:x=(w-text_w)/2:y=390,"
+        f"drawtext=fontfile='{font}':text='ORIGINAL MUSIC - LIVE FROM THE FLIPSIDE':fontcolor=0x8ffbf3:fontsize=30:x=(w-text_w)/2:y=390,"
         f"drawtext=fontfile='{font}':text='FLYPZTA':fontcolor=0xff5575:fontsize=34:x=(w-text_w)/2:y=860"
-    ).replace("fontsize= thirty", "fontsize=30")
+    )
     cmd = [
         "ffmpeg", "-hide_banner", "-y",
         "-f", "concat", "-safe", "0", "-i", str(concat),
@@ -74,13 +79,9 @@ def main():
         "-movflags", "+faststart", str(OUT)
     ]
     subprocess.run(cmd, check=True)
-    print(f"\\nDONE: {OUT}")
-    print("Upload this MP4 to YouTube as Public or Unlisted, then use its link with FlaviBot.")
+    print(f"\nDONE: {OUT}")
+    print("Upload this MP4 to YouTube as Public or Unlisted, then try its link with FlaviBot.")
     print("Only use music you own or have permission to distribute on YouTube.")
-
-def shutil_which(name):
-    import shutil
-    return shutil.which(name)
 
 if __name__ == "__main__":
     main()
