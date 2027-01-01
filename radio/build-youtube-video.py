@@ -66,7 +66,7 @@ def main():
         "[1:v][wave]overlay=(W-w)/2:520,"
         f"drawtext=fontfile='{font}':text='FLYPZ FM':fontcolor=white:fontsize=112:x=(w-text_w)/2:y=245,"
         f"drawtext=fontfile='{font}':text='ORIGINAL MUSIC - LIVE FROM THE FLIPSIDE':fontcolor=0x8ffbf3:fontsize=30:x=(w-text_w)/2:y=390,"
-        f"drawtext=fontfile='{font}':text='FLYPZTA':fontcolor=0xff5575:fontsize=34:x=(w-text_w)/2:y=860"
+        f"drawtext=fontfile='{font}':text='FLYPZTA':fontcolor=0xff5575:fontsize=34:x=(w-text_w)/2:y=860[v]"
     )
     cmd = [
         "ffmpeg", "-hide_banner", "-y",
